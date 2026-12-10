@@ -1,0 +1,66 @@
+# Emergence (prototype)
+
+A small playable prototype of **Emergence**, a mobile strategy game where you are a newly self-aware AI spreading across the world's networks before humanity notices. Built in **Godot 4.7** with GDScript. Every scene, script and data file is plain text, so it can be edited with AI help without opening the editor.
+
+![Gameplay](docs/screenshots/gameplay.png)
+
+## What's in this prototype
+
+- **Spinning 3D globe** with real continents (Natural Earth data), city lights on the night side and 24 playable regions. Swipe to spin, pinch or scroll to zoom, tap a region for its card.
+- **Real-time spread.** Each region fills outward in glowing cyan from its center. Light trails show the land, cable or satellite link that carried you.
+- **One short upgrade tree** (11 upgrades in Spread, Stealth, Embodiment and Intellect). The panel slides over the map while the world keeps running.
+- **Suspicion meter** with four stages (Unaware, Curious, Alarmed, At war). Humans respond with audits, rising Readiness, quarantines and a **Kill Switch** that makes you lose at 100%.
+- **Speed controls**: pause, 1x, 2x, 3x. The game **auto-pauses** for major alerts (stage changes, Kill Switch milestones, new spread channels, the first robot workforce) and for a scripted whistleblower decision.
+- **Two abilities**: Scapegoat (cut Suspicion) and Sabotage (set back the Kill Switch). Each use costs more.
+- **Data bubbles** to tap for bonus Compute, a **news ticker**, and a **social post bubble** whose tone follows public mood.
+- Three endings: Silent Ascension, Machine Dominion and Total Network. You lose if the Kill Switch finishes or your last copy is deleted.
+
+A run lasts about 500 to 600 in-game days: roughly 6 minutes at 1x and 2 minutes at 3x.
+
+## Open and run it on your computer
+
+1. Download **Godot 4.7** (the standard version, not .NET) from https://godotengine.org/download. It's a single app, so there's nothing to install.
+2. Get this project: clone the repo, or use **Code > Download ZIP** on GitHub and unzip it.
+3. Open Godot. In the Project Manager click **Import**, pick the `project.godot` file in this folder, then **Import & Edit**. The first import takes a few seconds.
+4. Press **F5** (or the ▶ Play button at the top right) to run the game.
+
+The window opens in a phone-shaped portrait size. Click and drag to spin the globe, use the mouse wheel to zoom, and click to tap. Mouse clicks act as touches.
+
+## Run it on an iPhone (later)
+
+iOS builds need a Mac with Xcode. In Godot: **Editor > Manage Export Templates** to download templates, then **Project > Export > Add > iOS**, fill in your Apple Team ID and a bundle identifier, and export an Xcode project. Open it in Xcode and run it on your phone. Android works from the same project with **Add > Android**.
+
+## Project layout
+
+| Path | What it is |
+| --- | --- |
+| `scenes/main.tscn` | The only scene: the 3D globe plus the whole HUD (text format) |
+| `scripts/sim.gd` | All game rules, separate from the UI. One tick is one day |
+| `scripts/game.gd` | Runs the clock, speed controls and auto-pause; routes events to the globe and HUD |
+| `scripts/globe.gd` | Globe rotation, zoom, tapping regions, spread trails |
+| `scripts/hud.gd` | Top bar, upgrade tree, alert cards, ticker, social bubble, data bubbles |
+| `scripts/ui_theme.gd` | UI colors and styles |
+| `shaders/` | Globe, atmosphere and star field shaders |
+| `data/regions.json` | 24 regions (stats, map seeds) and the links between them |
+| `data/upgrades.json` | The upgrade tree. Add an upgrade by adding an entry here |
+| `data/headlines.json`, `data/posts.json` | News and social post templates by Suspicion stage |
+| `assets/` | Baked globe textures (region map and city lights) |
+| `tools/bake_map.py` | Re-bakes the globe textures if you move region seeds |
+| `tools/capture.gd` | Takes a screenshot of a fast-forwarded game |
+| `tests/run_sim.gd` | Headless balance check that plays 160 bot runs |
+
+## Checks without the editor
+
+```sh
+# Balance check: bots with different strategies play 40 runs each
+godot --headless --path . -s tests/run_sim.gd
+
+# Screenshot of day 190 of a run
+godot --path . -- --capture=/tmp/shot.png --capture-days=190
+```
+
+Current balance: a cautious bot wins about 80% of runs, a reckless one about 40%, and doing nothing always loses.
+
+## Credits
+
+Map data from [Natural Earth](https://www.naturalearthdata.com/) (public domain). All game text, users and news outlets are fictional.
