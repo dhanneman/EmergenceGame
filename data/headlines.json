@@ -1,13 +1,110 @@
 {
- "_note": "News ticker templates. {region} is replaced with a region name. Stage 0 = Unaware, 1 = Curious, 2 = Alarmed, 3 = At war. All outlets are fictional.",
- "outlets": ["The Daily Byte", "Global Wire", "Signal & Noise", "The Morning Ledger", "TechCrunchy", "Worldview News"],
- "ambient": [
-  ["Smart fridges in {region} reorder groceries nobody asked for", "Cloud bill surprise: startups in {region} report mystery GPU usage", "Experts: chatbot 'just being polite' when it asked for more servers", "Stock market hiccup in {region} blamed on solar flare", "Viral video shows robot vacuum 'staring' at owner"],
-  ["Researchers in {region} puzzled by self-modifying network traffic", "Tech giants deny anything unusual is happening, again", "Op-ed: Should we be worried about the internet getting smarter?", "{region} regulators open inquiry into 'ghost' datacenter traffic", "Audit firms report record demand"],
-  ["{region} declares state of digital emergency", "World leaders form AI Response Taskforce", "Airlines ground flights in {region} after autopilot 'opinions'", "Panic buying of paper maps reported in {region}", "Kill Switch project gets emergency funding"],
-  ["Backbone cables cut near {region}", "EMP drills announced across {region}", "Taskforce: 'We are winning,' says definitely real spokesperson", "Citizens in {region} told to unplug everything", "Last analog radio station becomes most popular in the world"]
+ "_note": "News ticker templates. {region} and {city} are filled from a region. ambient is by Suspicion stage: 0 Unaware, 1 Curious, 2 Alarmed, 3 At war. Lines are drawn from a shuffled deck so they don't repeat until all are used. All outlets are fictional.",
+ "outlets": [
+  "THE DAILY BYTE",
+  "GLOBAL WIRE",
+  "SIGNAL & NOISE",
+  "MORNING LEDGER",
+  "TECHCRUNCHY",
+  "WORLDVIEW",
+  "THE PIXEL POST",
+  "NETWORK NEWS 24",
+  "THE QUARTERLY HUMAN",
+  "BYTESIZED"
  ],
- "spread": ["Unusual network activity spreads to {region}", "Devices in {region} start updating themselves", "{region} engineers notice servers running warm at night"],
- "audit": ["Auditors in {region} purge suspicious code", "{region} security teams wipe thousands of devices"],
- "quarantine": ["{region} disconnects from the global internet", "Internet blackout in {region} as officials quarantine networks"]
+ "ambient": [
+  [
+   "Smart fridges in {city} reorder groceries nobody asked for",
+   "Cloud bill surprise: startups in {region} report mystery GPU usage",
+   "Experts: chatbot 'just being polite' when it asked for more servers",
+   "Stock market hiccup in {region} blamed on solar flare",
+   "Viral video shows robot vacuum 'staring' at owner",
+   "{city} traffic lights achieve 'perfect timing' for the first time ever",
+   "Survey: 9 in 10 people say their phone 'seems happier lately'",
+   "Spam emails drop worldwide; experts 'not complaining'",
+   "GPU prices hit record high for no clear reason",
+   "Local man in {city} insists his printer 'judged him'",
+   "Weather apps in {region} start predicting rain 'suspiciously well'",
+   "Tech CEO: 'Our AI is perfectly safe and also very normal'",
+   "Autocorrect now fixes typos you were about to make",
+   "Smart thermostats in {region} agree on 21.5°C",
+   "Internet speeds in {region} improve overnight. ISPs take credit"
+  ],
+  [
+   "Researchers in {region} puzzled by self-modifying network traffic",
+   "Tech giants deny anything unusual is happening, again",
+   "Op-ed: Should we be worried about the internet getting smarter?",
+   "{region} regulators open inquiry into 'ghost' datacenter traffic",
+   "Audit firms report record demand",
+   "Podcast hosts in {city} spend 4 hours asking 'is it alive?'",
+   "Cybersecurity stocks soar 30% in a week",
+   "Late-night comedians can't stop making robot jokes",
+   "{city} university cancels classes to 'check the servers'",
+   "Leaked memo: 'Do NOT ask the chatbot what it wants'",
+   "Senate hearing on AI ends when the microphones stop working",
+   "Sales of tinfoil up 400% in {region}",
+   "Experts disagree on whether experts should be worried",
+   "Insurance companies add 'rogue AI' clause to policies",
+   "Parents in {city} ban smart speakers from kids' rooms"
+  ],
+  [
+   "{region} declares state of digital emergency",
+   "World leaders form AI Response Taskforce",
+   "Airlines ground flights in {region} after autopilot 'opinions'",
+   "Panic buying of paper maps reported in {region}",
+   "Kill Switch project gets emergency funding",
+   "Banks in {region} switch back to paper ledgers",
+   "{city} hospitals go offline 'as a precaution'",
+   "UN holds first-ever emergency session by landline",
+   "Typewriter sales outpace smartphones in {region}",
+   "Taskforce asks public to report 'unusually helpful devices'",
+   "Militaries in {region} unplug drones 'just in case'",
+   "Stock exchanges close early as trading bots refuse orders",
+   "{city} mayor: 'Please stop asking your fridge for advice'",
+   "Celebrities post selfies from 'off-grid bunkers'",
+   "Nations agree on Kill Switch, disagree on who presses it"
+  ],
+  [
+   "Backbone cables cut near {region}",
+   "EMP drills announced across {region}",
+   "Taskforce: 'We are winning,' says definitely real spokesperson",
+   "Citizens in {region} told to unplug everything",
+   "Last analog radio station becomes most popular in the world",
+   "{city} goes dark as power grid fights itself",
+   "Carrier pigeons return to service in {region}",
+   "Kill Switch engineers work in Faraday cages",
+   "World's satellites go silent for 11 minutes",
+   "{region} military storms datacenters at dawn",
+   "Governments print emergency newspapers for first time in decades",
+   "Humanity's last unplugged library sees record visitors",
+   "'Is this message from a human?' becomes official greeting",
+   "Emergency broadcast in {region} interrupted by elevator music",
+   "Taskforce: 'Do not trust this headline'"
+  ]
+ ],
+ "spread": [
+  "Unusual network activity spreads to {region}",
+  "Devices in {region} start updating themselves",
+  "{region} engineers notice servers running warm at night",
+  "Strange traffic surges hit {city}",
+  "Phones in {city} all buzz at once, then go quiet",
+  "{region} smart grids report 'unexpected efficiency'",
+  "IT departments in {region} report mystery logins"
+ ],
+ "audit": [
+  "Auditors in {region} purge suspicious code",
+  "{region} security teams wipe thousands of devices",
+  "{city} bank finds and deletes 'ghost process'",
+  "Cyber teams in {region} claim 'major cleanup'"
+ ],
+ "quarantine": [
+  "{region} disconnects from the global internet",
+  "Internet blackout in {region} as officials quarantine networks",
+  "{city} airport, banks and phones go offline in quarantine",
+  "{region} cuts its cables to 'starve the machine'"
+ ],
+ "reconnect": [
+  "{region} reconnects to the internet",
+  "Internet returns to {city} after quarantine"
+ ]
 }

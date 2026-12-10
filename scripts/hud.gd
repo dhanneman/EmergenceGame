@@ -42,6 +42,8 @@ func setup(game_node: Node, sim_ref: Sim) -> void:
 	%BuyBtn.pressed.connect(_on_buy)
 	%ScapegoatBtn.pressed.connect(func(): game.use_ability("scapegoat"))
 	%SabotageBtn.pressed.connect(func(): game.use_ability("sabotage"))
+	%BlackoutBtn.pressed.connect(func(): game.use_ability("blackout"))
+	%BuryBtn.pressed.connect(func(): game.use_ability("bury"))
 	%RegionCard.gui_input.connect(func(e): if _is_tap(e): hide_region())
 	%SocialBubble.modulate.a = 0.0
 	%Sheet.add_theme_stylebox_override("panel", UITheme.box(Color(0.02, 0.05, 0.1, 0.97), UITheme.CYAN_DIM, 18))
@@ -72,10 +74,15 @@ func _process(delta: float) -> void:
 	%KillPct.text = "%d%%" % int(maxf(sim.kill_switch, 0.0))
 	for i in _speed_buttons.size():
 		_speed_buttons[i].button_pressed = (i == game.speed)
-	%ScapegoatBtn.text = "SCAPEGOAT\n%d" % int(sim.ability_cost("scapegoat"))
-	%ScapegoatBtn.disabled = not sim.can_use_ability("scapegoat")
-	%SabotageBtn.text = "SABOTAGE\n%d" % int(sim.ability_cost("sabotage"))
-	%SabotageBtn.disabled = not sim.can_use_ability("sabotage")
+	for pair in [[%ScapegoatBtn, "scapegoat"], [%SabotageBtn, "sabotage"], [%BlackoutBtn, "blackout"], [%BuryBtn, "bury"]]:
+		var btn: Button = pair[0]
+		var id: String = pair[1]
+		btn.visible = sim.ability_unlocked(id)
+		btn.text = "%s\n%d" % [Sim.ABILITIES[id]["name"].to_upper(), int(sim.ability_cost(id))]
+		if id == "bury" and sim.bury_days > 0:
+			btn.text = "BURY\n%dd" % sim.bury_days
+		btn.disabled = not sim.can_use_ability(id)
+		btn.tooltip_text = Sim.ABILITIES[id]["desc"]
 	if %UpgradePanel.visible:
 		_refresh_tree()
 	_scroll_ticker(delta)
@@ -87,36 +94,36 @@ func _process(delta: float) -> void:
 func _build_tree() -> void:
 	var grid: GridContainer = %TreeGrid
 	var branches: Array = game.upgrades_doc["branches"]
+	var max_tier := 1
+	for u in sim.upgrades:
+		max_tier = maxi(max_tier, int(u["tier"]))
 	grid.columns = branches.size()
 	for b in branches:
 		var l := Label.new()
 		l.text = b.to_upper()
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_color_override("font_color", UITheme.MUTED)
-		l.add_theme_font_size_override("font_size", 18)
+		l.add_theme_font_size_override("font_size", 17)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(l)
-	for tier in [1, 2, 3]:
+	# One cell per branch and tier; a cell stacks every upgrade of that tier.
+	for tier in range(1, max_tier + 1):
 		for b in branches:
-			var found: Dictionary = {}
+			var cell := VBoxContainer.new()
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cell.add_theme_constant_override("separation", 6)
+			grid.add_child(cell)
 			for u in sim.upgrades:
-				if u["branch"] == b and int(u["tier"]) == tier:
-					found = u
-			if found.is_empty():
-				var spacer := Control.new()
-				spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				grid.add_child(spacer)
-				continue
-			var btn := Button.new()
-			btn.custom_minimum_size = Vector2(0, 118)
-			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			btn.add_theme_font_size_override("font_size", 17)
-			btn.text = "%s\n%d" % [found["name"], int(found["cost"])]
-			var id: String = found["id"]
-			btn.pressed.connect(func(): _select_upgrade(id))
-			grid.add_child(btn)
-			_upgrade_buttons[id] = btn
+				if u["branch"] != b or int(u["tier"]) != tier:
+					continue
+				var btn := Button.new()
+				btn.custom_minimum_size = Vector2(0, 96)
+				btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				btn.add_theme_font_size_override("font_size", 16)
+				var id: String = u["id"]
+				btn.pressed.connect(func(): _select_upgrade(id))
+				cell.add_child(btn)
+				_upgrade_buttons[id] = btn
 	_select_upgrade(sim.upgrades[0]["id"])
 
 
@@ -136,7 +143,7 @@ func _refresh_tree() -> void:
 		else:
 			style = UITheme.box(Color(0.03, 0.05, 0.08), Color(0.18, 0.22, 0.27), 12)
 		var u0 := sim.upgrade_by_id(id)
-		btn.text = "%s\n%s" % [u0["name"], "OWNED" if owned else str(int(u0["cost"]))]
+		btn.text = "%s\n%s" % [u0["name"], "OWNED" if owned else str(int(sim.upgrade_cost(id)))]
 		if id == _selected_upgrade:
 			style.border_color = Color.WHITE
 			style.set_border_width_all(3)
@@ -146,7 +153,7 @@ func _refresh_tree() -> void:
 	var u := sim.upgrade_by_id(_selected_upgrade)
 	var r := sim.lock_reason(_selected_upgrade)
 	var susp := int(u.get("suspicion", 0))
-	%DetailInfo.text = "Cost %d   Suspicion %s%d" % [int(u["cost"]), "+" if susp >= 0 else "", susp]
+	%DetailInfo.text = "Tier %d   Cost %d   Suspicion %s%d" % [int(u["tier"]), int(sim.upgrade_cost(_selected_upgrade)), "+" if susp >= 0 else "", susp]
 	%BuyBtn.disabled = r != ""
 	%BuyBtn.text = "OWNED" if sim.owned.has(_selected_upgrade) else ("BUY" if r == "" else r.to_upper())
 
@@ -237,7 +244,15 @@ func _show_next_alert() -> void:
 		options = ["Play again"]
 	for i in options.size():
 		var b := Button.new()
-		b.text = options[i]
+		var opt = options[i]
+		if opt is Dictionary:
+			b.text = opt["label"]
+			var cost: float = opt.get("cost", 0.0)
+			if cost > 0.0 and not opt["label"].contains("Compute"):
+				b.text += "  (%d Compute)" % int(cost)
+			b.disabled = sim.compute < cost
+		else:
+			b.text = opt
 		b.custom_minimum_size = Vector2(0, 76)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(_on_alert_option.bind(i))
@@ -257,7 +272,7 @@ func _on_alert_option(i: int) -> void:
 		get_tree().reload_current_scene()
 		return
 	if ev["type"] == "choice":
-		game.resolve_choice(ev["id"], i)
+		game.resolve_choice(ev, i)
 	_show_next_alert()
 
 

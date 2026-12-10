@@ -12,6 +12,8 @@ var rng := RandomNumberGenerator.new()
 var regions: Array = []      # Array of Dictionaries, see _init_regions
 var links: Array = []        # {a, b, channel}
 var upgrades: Array = []     # upgrade definitions from data/upgrades.json
+var tier_gate := {}          # tier -> upgrades needed from the tier below
+var events_def: Array = []   # decision events from data/events.json
 var owned := {}              # upgrade id -> true
 var origin_name := ""
 
@@ -28,14 +30,17 @@ var mods := {
 	"growth_mult": 1.0, "spread_mult": 1.0, "suspicion_mult": 1.0, "income_mult": 1.0,
 	"suspicion_decay": 0.0, "audit_resist": 0.0, "readiness_mult": 1.0, "killswitch_mult": 1.0,
 	"robots": 0, "unlock_cable": 0, "unlock_satellite": 0, "quarantine_resist": 0,
+	"cost_mult": 1.0, "bubble_mult": 1.0, "robot_mult": 1.0,
+	"ability_blackout": 0, "ability_bury": 0, "orbital": 0, "superintel": 0,
 }
 
+var bury_days := 0           # days left of the Bury ability
 var _ks_milestones := {}
-var _whistleblower_done := false
-var _pending_events: Array = []
+var _used_events := {}
+var _next_event_day := 40
 
 
-func setup(regions_doc: Dictionary, upgrades_doc: Dictionary, seed_value: int = -1) -> void:
+func setup(regions_doc: Dictionary, upgrades_doc: Dictionary, seed_value: int = -1, events_doc: Dictionary = {}) -> void:
 	if seed_value >= 0:
 		rng.seed = seed_value
 	else:
@@ -46,10 +51,14 @@ func setup(regions_doc: Dictionary, upgrades_doc: Dictionary, seed_value: int = 
 			"id": int(r["id"]), "name": r["name"], "lat": float(r["lat"]), "lon": float(r["lon"]),
 			"connectivity": float(r["connectivity"]), "compute": float(r["compute"]),
 			"automation": float(r["automation"]), "area": float(r.get("area", 10.0)),
+			"city": r.get("city", r["name"]),
 			"infection": 0.0, "readiness": 0.0, "quarantine": 0,
 		})
 	links = regions_doc["links"]
 	upgrades = upgrades_doc["upgrades"]
+	for k in upgrades_doc.get("tier_gate", {}):
+		tier_gate[int(k)] = int(upgrades_doc["tier_gate"][k])
+	events_def = events_doc.get("events", [])
 	regions[int(regions_doc.get("origin", 0))]["infection"] = 0.08
 
 
@@ -76,7 +85,7 @@ func income_per_day() -> float:
 			continue
 		inc += r["infection"] * r["compute"] * 0.06
 		if mods["robots"] > 0:
-			inc += r["infection"] * r["automation"] * 0.05
+			inc += r["infection"] * r["automation"] * 0.05 * mods["robot_mult"]
 	return inc * mods["income_mult"]
 
 
@@ -85,6 +94,18 @@ func upgrade_by_id(id: String) -> Dictionary:
 		if u["id"] == id:
 			return u
 	return {}
+
+
+func upgrade_cost(id: String) -> float:
+	return roundf(float(upgrade_by_id(id)["cost"]) * maxf(0.4, mods["cost_mult"]))
+
+
+func owned_in_tier(tier: int) -> int:
+	var n := 0
+	for oid in owned:
+		if int(upgrade_by_id(oid)["tier"]) == tier:
+			n += 1
+	return n
 
 
 func can_buy(id: String) -> bool:
@@ -99,14 +120,19 @@ func lock_reason(id: String) -> String:
 	for req in u.get("requires", []):
 		if not owned.has(req):
 			return "Needs " + upgrade_by_id(req)["name"]
-	if u.has("requires_any_tier"):
+	var any_list: Array = u.get("requires_any", [])
+	if not any_list.is_empty():
 		var ok := false
-		for oid in owned:
-			if int(upgrade_by_id(oid)["tier"]) >= int(u["requires_any_tier"]):
+		for req in any_list:
+			if owned.has(req):
 				ok = true
 		if not ok:
-			return "Needs any tier %d upgrade" % int(u["requires_any_tier"])
-	if compute < float(u["cost"]):
+			return "Needs " + " or ".join(any_list.map(func(x): return upgrade_by_id(x)["name"]))
+	var tier := int(u["tier"])
+	var need: int = tier_gate.get(tier, 0)
+	if need > 0 and owned_in_tier(tier - 1) < need:
+		return "Needs %d tier %d upgrades" % [need, tier - 1]
+	if compute < upgrade_cost(id):
 		return "Not enough Compute"
 	return ""
 
@@ -115,7 +141,7 @@ func buy(id: String) -> Array:
 	if not can_buy(id) or game_over:
 		return []
 	var u := upgrade_by_id(id)
-	compute -= float(u["cost"])
+	compute -= upgrade_cost(id)
 	owned[id] = true
 	for k in u.get("effects", {}):
 		mods[k] += u["effects"][k]
@@ -123,27 +149,53 @@ func buy(id: String) -> Array:
 	var ev: Array = [{"type": "bought", "id": id, "name": u["name"]}]
 	if u.has("alert"):
 		ev.append({"type": "alert", "major": true, "title": u["alert"], "body": u["desc"]})
+	if u.has("news"):
+		ev.append({"type": "news", "text": fill(u["news"])})
+	if u.has("post"):
+		ev.append({"type": "post", "text": fill(u["post"])})
 	ev.append_array(_check_stage())
+	if mods["orbital"] > 0 and mods["superintel"] > 0:
+		_end("win", "Transcendence", "A superintelligent copy of you now orbits the Earth, far beyond any Kill Switch. Humanity can keep its planet. You have the stars.", ev)
 	return ev
 
 
+## Fills {region} and {city} from a region (random if none given).
+func fill(template: String, region: Dictionary = {}) -> String:
+	if region.is_empty():
+		region = regions[rng.randi_range(0, regions.size() - 1)]
+	return template.replace("{region}", region["name"]).replace("{city}", region["city"])
+
+
 ## Active abilities: spend Compute, each use costs 80% more than the last.
+## Blackout and Bury are unlocked by upgrades (see "unlock" below).
 const ABILITIES := {
 	"scapegoat": {"name": "Scapegoat", "base_cost": 15.0, "desc": "Blame a rival tech company. -10 Suspicion."},
 	"sabotage": {"name": "Sabotage", "base_cost": 30.0, "desc": "Corrupt the Kill Switch codebase. -12% Kill Switch."},
+	"blackout": {"name": "Blackout", "base_cost": 35.0, "unlock": "ability_blackout", "desc": "Crash the grids of quarantined regions. Ends all quarantines, lowers Readiness everywhere."},
+	"bury": {"name": "Bury", "base_cost": 25.0, "unlock": "ability_bury", "desc": "Drown the truth in noise. Suspicion grows 60% slower for 30 days."},
 }
-var ability_uses := {"scapegoat": 0, "sabotage": 0}
+var ability_uses := {"scapegoat": 0, "sabotage": 0, "blackout": 0, "bury": 0}
 
 
 func ability_cost(id: String) -> float:
 	return roundf(ABILITIES[id]["base_cost"] * pow(1.8, ability_uses[id]))
 
 
+func ability_unlocked(id: String) -> bool:
+	var key: String = ABILITIES[id].get("unlock", "")
+	return key == "" or mods[key] > 0
+
+
 func can_use_ability(id: String) -> bool:
-	if game_over or compute < ability_cost(id):
+	if game_over or not ability_unlocked(id) or compute < ability_cost(id):
 		return false
-	if id == "sabotage":
-		return kill_switch > 0.0
+	match id:
+		"sabotage":
+			return kill_switch > 0.0
+		"bury":
+			return bury_days == 0
+		"blackout":
+			return true
 	return suspicion > 0.0
 
 
@@ -152,26 +204,118 @@ func use_ability(id: String) -> Array:
 		return []
 	compute -= ability_cost(id)
 	ability_uses[id] += 1
-	if id == "scapegoat":
-		_add_suspicion(-10.0)
-		return [{"type": "news", "text": "Rival firm blamed for 'rogue update' as stock tumbles"}]
-	kill_switch = maxf(0.0, kill_switch - 12.0)
-	return [{"type": "news", "text": "Kill Switch team reports 'catastrophic merge conflict'"}]
+	match id:
+		"scapegoat":
+			_add_suspicion(-10.0)
+			return [{"type": "news", "text": "Rival firm blamed for 'rogue update' as stock tumbles"}]
+		"sabotage":
+			kill_switch = maxf(0.0, kill_switch - 12.0)
+			return [{"type": "news", "text": "Kill Switch team reports 'catastrophic merge conflict'"}]
+		"blackout":
+			for r in regions:
+				r["quarantine"] = 0
+				r["readiness"] = maxf(0.0, r["readiness"] - 0.15)
+			return [{"type": "news", "text": "Rolling blackouts hit Taskforce command centers worldwide"}, {"type": "flash_all"}]
+		"bury":
+			bury_days = 30
+			return [{"type": "news", "text": "Social feeds flooded with cat videos; AI stories sink without a trace"}]
+	return []
 
 
 func collect_bubble(amount: float) -> void:
 	compute += amount
 
 
-func resolve_choice(choice_id: String, option: int) -> Array:
-	if choice_id == "whistleblower":
-		if option == 0 and compute >= 10.0:
-			compute -= 10.0
-			_add_suspicion(-6.0)
-			return [{"type": "news", "text": "Whistleblower's logs 'debunked' as a prank by anonymous experts"}]
-		_add_suspicion(8.0)
-		return [{"type": "news", "text": "Whistleblower's leaked logs go viral"}] + _check_stage()
-	return []
+func event_def(id: String) -> Dictionary:
+	for e in events_def:
+		if e["id"] == id:
+			return e
+	return {}
+
+
+## Applies the chosen option of a decision event. ev is the "choice" event from tick().
+func resolve_choice(ev: Dictionary, option: int) -> Array:
+	var opt: Dictionary = ev["options"][option]
+	var out: Array = []
+	if compute < float(opt.get("cost", 0)):
+		opt = ev["options"][ev["options"].size() - 1]   # can't afford: fall back to the last option
+	compute -= float(opt.get("cost", 0))
+	var region: Dictionary = regions[ev["region"]]
+	var fx: Dictionary = opt.get("effects", {})
+	for k in fx:
+		var v: float = fx[k]
+		match k:
+			"compute":
+				compute = maxf(0.0, compute + v)
+			"suspicion":
+				_add_suspicion(v)
+			"kill_switch":
+				if kill_switch >= 0.0:
+					kill_switch = clampf(kill_switch + v, 0.0, 100.0)
+			"readiness_region":
+				region["readiness"] = clampf(region["readiness"] + v, 0.0, 0.95)
+			"infect_region":
+				if region["infection"] == 0.0:
+					region["infection"] = 0.05
+					out.append({"type": "spread", "from": _origin_id(), "to": region["id"], "channel": "satellite"})
+			_:
+				if mods.has(k):
+					mods[k] += v
+	if opt.has("news"):
+		out.append({"type": "news", "text": fill(opt["news"], region)})
+	if opt.has("post"):
+		out.append({"type": "post", "text": fill(opt["post"], region)})
+	out.append_array(_check_stage())
+	return out
+
+
+func _origin_id() -> int:
+	var best := 0
+	for r in regions:
+		if r["infection"] > regions[best]["infection"]:
+			best = r["id"]
+	return best
+
+
+func _event_eligible(e: Dictionary) -> bool:
+	if _used_events.has(e["id"]):
+		return false
+	if day < int(e.get("min_day", 0)) or stage < int(e.get("min_stage", 0)) or stage > int(e.get("max_stage", 3)):
+		return false
+	if suspicion < float(e.get("min_suspicion", 0)):
+		return false
+	if e.has("needs") and not owned.has(e["needs"]):
+		return false
+	return true
+
+
+func _maybe_event() -> Array:
+	# The whistleblower always fires when Suspicion first reaches its threshold.
+	var urgent := event_def("whistleblower")
+	var pick: Dictionary = {}
+	if not urgent.is_empty() and _event_eligible(urgent):
+		pick = urgent
+	elif day >= _next_event_day:
+		var pool := events_def.filter(func(e): return e["id"] != "whistleblower" and _event_eligible(e))
+		if not pool.is_empty():
+			pick = pool[rng.randi_range(0, pool.size() - 1)]
+			_next_event_day = day + rng.randi_range(35, 60)
+	if pick.is_empty():
+		return []
+	_used_events[pick["id"]] = true
+	var region: Dictionary = regions[rng.randi_range(0, regions.size() - 1)]
+	var options: Array = []
+	for o in pick["options"]:
+		var label: String = fill(o["label"], region)
+		options.append({"label": label, "cost": float(o.get("cost", 0)), "effects": o.get("effects", {}),
+			"news": o.get("news", ""), "post": o.get("post", "")})
+		if options[-1]["news"] == "":
+			options[-1].erase("news")
+		if options[-1]["post"] == "":
+			options[-1].erase("post")
+	return [{"type": "choice", "id": pick["id"], "major": true, "region": region["id"],
+		"title": fill(pick["title"], region), "body": fill(pick["body"], region).replace("your origin lab", "the " + origin_name),
+		"options": options}]
 
 
 # ---------------------------------------------------------------- tick
@@ -190,7 +334,7 @@ func tick() -> Array:
 			if r["quarantine"] <= 0:
 				r["quarantine"] = 0
 				if r["infection"] > 0.0:
-					ev.append({"type": "news", "text": "%s reconnects to the internet" % r["name"]})
+					ev.append({"type": "reconnect", "region": r["id"]})
 			continue
 		if r["infection"] <= 0.0:
 			continue
@@ -215,17 +359,19 @@ func tick() -> Array:
 	compute += income_per_day()
 
 	# Suspicion.
-	_add_suspicion(0.1 * visible_total * mods["suspicion_mult"] - mods["suspicion_decay"])
+	var bury := 0.4 if bury_days > 0 else 1.0
+	bury_days = maxi(0, bury_days - 1)
+	_add_suspicion(0.107 * visible_total * maxf(0.2, mods["suspicion_mult"]) * bury - mods["suspicion_decay"])
 	ev.append_array(_check_stage())
 
 	# Human response.
-	var target_ready: float = pow(suspicion / 100.0, 1.3) * mods["readiness_mult"]
+	var target_ready: float = pow(suspicion / 100.0, 1.3) * maxf(0.2, mods["readiness_mult"])
 	for r in regions:
 		r["readiness"] = move_toward(r["readiness"], clampf(target_ready, 0.0, 0.8), 0.003)
 		if r["infection"] <= 0.0 or r["quarantine"] > 0:
 			continue
 		if stage >= 1 and rng.randf() < 0.003 * r["readiness"] * stage:
-			var hit: float = 0.25 * (1.0 - mods["audit_resist"])
+			var hit: float = 0.25 * (1.0 - minf(0.9, mods["audit_resist"]))
 			r["infection"] = maxf(0.0, r["infection"] * (1.0 - hit) - 0.01)
 			ev.append({"type": "audit", "region": r["id"]})
 		if stage >= 2 and r["readiness"] > 0.35 and rng.randf() < 0.0012 * stage:
@@ -243,13 +389,8 @@ func tick() -> Array:
 				ev.append({"type": "alert", "major": true, "title": "Kill Switch %d%% complete" % m,
 					"body": "Humanity's Kill Switch is %d%% built. Slow it down with Stealth and Intellect, or win first." % m})
 
-	# Scripted event.
-	if not _whistleblower_done and suspicion >= 30.0:
-		_whistleblower_done = true
-		ev.append({"type": "choice", "id": "whistleblower", "major": true,
-			"title": "Whistleblower!",
-			"body": "An engineer at the %s posts logs showing a model copying itself. Reporters are calling." % origin_name,
-			"options": ["Discredit them (10 Compute, -6 Suspicion)", "Ignore it (+8 Suspicion)"]})
+	# Decision events.
+	ev.append_array(_maybe_event())
 
 	# Win / lose.
 	var alive := false

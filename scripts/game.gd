@@ -15,6 +15,7 @@ var regions_doc: Dictionary
 var upgrades_doc: Dictionary
 var headlines: Dictionary
 var posts: Dictionary
+var _decks := {}                 # shuffled copies of text pools, so lines don't repeat
 var speed := 1
 var _speed_before_alert := 1
 var _auto_paused := false
@@ -31,7 +32,7 @@ func _ready() -> void:
 	upgrades_doc = Sim.load_json("res://data/upgrades.json")
 	headlines = Sim.load_json("res://data/headlines.json")
 	posts = Sim.load_json("res://data/posts.json")
-	sim.setup(regions_doc, upgrades_doc)
+	sim.setup(regions_doc, upgrades_doc, -1, Sim.load_json("res://data/events.json"))
 	globe.setup(sim.regions)
 	globe.region_tapped.connect(_on_region_tapped)
 	globe.empty_tapped.connect(func():
@@ -92,8 +93,8 @@ func use_ability(id: String) -> void:
 	_handle_events(ev)
 
 
-func resolve_choice(id: String, option: int) -> void:
-	_handle_events(sim.resolve_choice(id, option))
+func resolve_choice(ev: Dictionary, option: int) -> void:
+	_handle_events(sim.resolve_choice(ev, option))
 
 
 func collect_bubble(value: int) -> void:
@@ -108,31 +109,47 @@ func on_alerts_closed() -> void:
 
 
 func ambient_headline() -> String:
-	var pool: Array = headlines["ambient"][sim.stage]
-	return _fill(pool[_rng.randi_range(0, pool.size() - 1)])
+	return _outlet() + sim.fill(_draw("ambient%d" % sim.stage, headlines["ambient"][sim.stage]))
+
+
+func _outlet() -> String:
+	return _draw("outlets", headlines["outlets"]) + "  ·  "
 
 
 func _handle_events(events: Array) -> void:
 	for ev in events:
 		match ev["type"]:
 			"spread":
+				var to: Dictionary = sim.regions[ev["to"]]
 				globe.add_arc(ev["from"], ev["to"], ev["channel"])
 				globe.flash(ev["to"])
-				hud.push_news(_fill(_pick(headlines["spread"]), sim.regions[ev["to"]]["name"]))
+				hud.push_news(_outlet() + sim.fill(_draw("spread", headlines["spread"]), to))
+				if _rng.randf() < 0.4:
+					_post(to, _draw("p_spread", posts["spread"]))
 				var now := Time.get_ticks_msec()
 				if not globe.is_user_active() and now - _last_focus_ms > 6000:
 					_last_focus_ms = now
 					globe.focus_region(ev["to"])
 			"audit":
+				var r: Dictionary = sim.regions[ev["region"]]
 				globe.flash(ev["region"])
-				hud.push_news(_fill(_pick(headlines["audit"]), sim.regions[ev["region"]]["name"]))
+				hud.push_news(_outlet() + sim.fill(_draw("audit", headlines["audit"]), r))
+				if _rng.randf() < 0.5:
+					_post(r, _draw("p_audit", posts["audit"]))
 			"quarantine":
+				var r: Dictionary = sim.regions[ev["region"]]
 				globe.flash(ev["region"])
-				var name: String = sim.regions[ev["region"]]["name"]
-				hud.push_news(_fill(_pick(headlines["quarantine"]), name))
-				_post(name)
+				hud.push_news(_outlet() + sim.fill(_draw("quarantine", headlines["quarantine"]), r))
+				_post(r, _draw("p_quarantine", posts["quarantine"]))
+			"reconnect":
+				hud.push_news(_outlet() + sim.fill(_draw("reconnect", headlines["reconnect"]), sim.regions[ev["region"]]))
 			"news":
-				hud.push_news(ev["text"])
+				hud.push_news(_outlet() + ev["text"])
+			"post":
+				_post({}, ev["text"])
+			"flash_all":
+				for r in sim.regions:
+					globe.flash(r["id"])
 			"alert", "choice", "end":
 				if ev.get("major", false):
 					if speed > 0:
@@ -153,25 +170,27 @@ func _daily_flavor() -> void:
 		var candidates := sim.regions.filter(func(r): return r["infection"] > 0.0 and r["quarantine"] == 0)
 		if not candidates.is_empty():
 			var r: Dictionary = candidates[_rng.randi_range(0, candidates.size() - 1)]
-			hud.spawn_bubble(r["id"], int(3 + sim.income_per_day() * 4.0))
+			hud.spawn_bubble(r["id"], int((3 + sim.income_per_day() * 4.0) * sim.mods["bubble_mult"]))
 
 
-func _post(region_name := "") -> void:
-	if region_name == "":
+## Shows a social post. With no text, draws one for the current public mood.
+func _post(region: Dictionary = {}, text := "") -> void:
+	if region.is_empty():
 		var infected := sim.regions.filter(func(r): return r["infection"] > 0.0)
-		region_name = infected[_rng.randi_range(0, infected.size() - 1)]["name"] if not infected.is_empty() else "the world"
-	var pool: Array = posts["posts"][sim.stage]
-	hud.show_post(_pick(posts["users"]), _fill(_pick(pool), region_name), posts["moods"][sim.stage])
+		region = infected[_rng.randi_range(0, infected.size() - 1)] if not infected.is_empty() else sim.regions[0]
+	if text == "":
+		text = _draw("posts%d" % sim.stage, posts["posts"][sim.stage])
+	hud.show_post(_draw("users", posts["users"]), sim.fill(text, region), posts["moods"][sim.stage])
 
 
-func _pick(arr: Array) -> String:
-	return arr[_rng.randi_range(0, arr.size() - 1)]
-
-
-func _fill(template: String, region_name := "") -> String:
-	if region_name == "":
-		region_name = sim.regions[_rng.randi_range(0, sim.regions.size() - 1)]["name"]
-	return template.replace("{region}", region_name)
+## Draws from a shuffled deck so nothing repeats until the whole pool is used.
+func _draw(key: String, pool: Array) -> String:
+	var deck: Array = _decks.get(key, [])
+	if deck.is_empty():
+		deck = pool.duplicate()
+		deck.shuffle()
+		_decks[key] = deck
+	return deck.pop_back()
 
 
 func _on_region_tapped(id: int) -> void:

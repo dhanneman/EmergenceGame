@@ -337,7 +337,7 @@ custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.4
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 26
 text = "UPGRADES"
 
 [node name="ScapegoatBtn" type="Button" parent="HUD/Root/BottomBar/ButtonsRow"]
@@ -345,7 +345,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 17
 text = "SCAPEGOAT"
 
 [node name="SabotageBtn" type="Button" parent="HUD/Root/BottomBar/ButtonsRow"]
@@ -353,8 +353,26 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 17
 text = "SABOTAGE"
+
+[node name="BlackoutBtn" type="Button" parent="HUD/Root/BottomBar/ButtonsRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+text = "BLACKOUT"
+
+[node name="BuryBtn" type="Button" parent="HUD/Root/BottomBar/ButtonsRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+text = "BURY"
 
 [node name="TickerPanel" type="PanelContainer" parent="HUD/Root/BottomBar"]
 custom_minimum_size = Vector2(0, 64)
@@ -433,13 +451,18 @@ text = "CLOSE"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.68, 0.78, 1)
 theme_override_font_sizes/font_size = 17
-text = "The world keeps running while you shop. Tap an upgrade, then Buy."
+text = "The world keeps running while you shop. Each tier needs upgrades from the tier below. Scroll for tiers 3 and 4."
 autowrap_mode = 3
 
-[node name="TreeGrid" type="GridContainer" parent="HUD/Root/UpgradePanel/Sheet/VBox"]
-unique_name_in_owner = true
+[node name="TreeScroll" type="ScrollContainer" parent="HUD/Root/UpgradePanel/Sheet/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TreeGrid" type="GridContainer" parent="HUD/Root/UpgradePanel/Sheet/VBox/TreeScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 columns = 4

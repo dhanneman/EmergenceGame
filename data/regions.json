@@ -10,7 +10,8 @@
    "connectivity": 0.7,
    "compute": 3,
    "automation": 0.5,
-   "area": 27.26
+   "area": 27.26,
+   "city": "Toronto"
   },
   {
    "id": 1,
@@ -20,7 +21,8 @@
    "connectivity": 1.0,
    "compute": 5,
    "automation": 0.8,
-   "area": 10.52
+   "area": 10.52,
+   "city": "San Francisco"
   },
   {
    "id": 2,
@@ -30,7 +32,8 @@
    "connectivity": 1.0,
    "compute": 5,
    "automation": 0.8,
-   "area": 15.47
+   "area": 15.47,
+   "city": "New York"
   },
   {
    "id": 3,
@@ -40,7 +43,8 @@
    "connectivity": 0.5,
    "compute": 2,
    "automation": 0.4,
-   "area": 6.21
+   "area": 6.21,
+   "city": "Mexico City"
   },
   {
    "id": 4,
@@ -50,7 +54,8 @@
    "connectivity": 0.4,
    "compute": 1.5,
    "automation": 0.3,
-   "area": 15.42
+   "area": 15.42,
+   "city": "Bogot\u00e1"
   },
   {
    "id": 5,
@@ -60,7 +65,8 @@
    "connectivity": 0.55,
    "compute": 2.5,
    "automation": 0.5,
-   "area": 19.18
+   "area": 19.18,
+   "city": "S\u00e3o Paulo"
   },
   {
    "id": 6,
@@ -70,7 +76,8 @@
    "connectivity": 0.45,
    "compute": 1.5,
    "automation": 0.4,
-   "area": 13.5
+   "area": 13.5,
+   "city": "Buenos Aires"
   },
   {
    "id": 7,
@@ -80,7 +87,8 @@
    "connectivity": 0.95,
    "compute": 4.5,
    "automation": 0.8,
-   "area": 7.08
+   "area": 7.08,
+   "city": "London"
   },
   {
    "id": 8,
@@ -90,7 +98,8 @@
    "connectivity": 0.9,
    "compute": 2.5,
    "automation": 0.8,
-   "area": 9.46
+   "area": 9.46,
+   "city": "Stockholm"
   },
   {
    "id": 9,
@@ -100,7 +109,8 @@
    "connectivity": 0.7,
    "compute": 2.5,
    "automation": 0.5,
-   "area": 8.54
+   "area": 8.54,
+   "city": "Warsaw"
   },
   {
    "id": 10,
@@ -110,7 +120,8 @@
    "connectivity": 0.55,
    "compute": 2.5,
    "automation": 0.4,
-   "area": 12.3
+   "area": 12.3,
+   "city": "Moscow"
   },
   {
    "id": 11,
@@ -120,7 +131,8 @@
    "connectivity": 0.3,
    "compute": 1,
    "automation": 0.2,
-   "area": 28.72
+   "area": 28.72,
+   "city": "Novosibirsk"
   },
   {
    "id": 12,
@@ -130,7 +142,8 @@
    "connectivity": 0.35,
    "compute": 1,
    "automation": 0.3,
-   "area": 17.85
+   "area": 17.85,
+   "city": "Almaty"
   },
   {
    "id": 13,
@@ -140,7 +153,8 @@
    "connectivity": 0.65,
    "compute": 3,
    "automation": 0.5,
-   "area": 18.89
+   "area": 18.89,
+   "city": "Dubai"
   },
   {
    "id": 14,
@@ -150,7 +164,8 @@
    "connectivity": 0.4,
    "compute": 1.5,
    "automation": 0.3,
-   "area": 18.49
+   "area": 18.49,
+   "city": "Cairo"
   },
   {
    "id": 15,
@@ -160,7 +175,8 @@
    "connectivity": 0.35,
    "compute": 1,
    "automation": 0.2,
-   "area": 15.0
+   "area": 15.0,
+   "city": "Lagos"
   },
   {
    "id": 16,
@@ -170,7 +186,8 @@
    "connectivity": 0.35,
    "compute": 1,
    "automation": 0.2,
-   "area": 25.28
+   "area": 25.28,
+   "city": "Nairobi"
   },
   {
    "id": 17,
@@ -180,7 +197,8 @@
    "connectivity": 0.45,
    "compute": 1.5,
    "automation": 0.4,
-   "area": 15.23
+   "area": 15.23,
+   "city": "Johannesburg"
   },
   {
    "id": 18,
@@ -190,7 +208,8 @@
    "connectivity": 0.7,
    "compute": 3.5,
    "automation": 0.5,
-   "area": 12.72
+   "area": 12.72,
+   "city": "Mumbai"
   },
   {
    "id": 19,
@@ -200,7 +219,8 @@
    "connectivity": 0.85,
    "compute": 5,
    "automation": 0.9,
-   "area": 18.15
+   "area": 18.15,
+   "city": "Shenzhen"
   },
   {
    "id": 20,
@@ -210,7 +230,8 @@
    "connectivity": 1.0,
    "compute": 4.5,
    "automation": 1.0,
-   "area": 6.91
+   "area": 6.91,
+   "city": "Tokyo"
   },
   {
    "id": 21,
@@ -220,7 +241,8 @@
    "connectivity": 0.65,
    "compute": 2.5,
    "automation": 0.6,
-   "area": 6.81
+   "area": 6.81,
+   "city": "Bangkok"
   },
   {
    "id": 22,
@@ -230,7 +252,8 @@
    "connectivity": 0.55,
    "compute": 2,
    "automation": 0.4,
-   "area": 5.33
+   "area": 5.33,
+   "city": "Jakarta"
   },
   {
    "id": 23,
@@ -240,7 +263,8 @@
    "connectivity": 0.8,
    "compute": 3,
    "automation": 0.7,
-   "area": 23.45
+   "area": 23.45,
+   "city": "Sydney"
   }
  ],
  "links": [

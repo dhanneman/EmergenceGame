@@ -6,20 +6,23 @@ extends SceneTree
 
 const SimScript := preload("res://scripts/sim.gd")
 const RUNS := 40
+## Branch weights per bot. Higher = buys from that branch first. Empty = never buys.
 const ORDERS := {
-	"stealthy": ["self_opt", "mimic", "smart_home", "fake_logs", "cables", "deepfakes", "warehouse", "drones", "recursive", "satellites", "factories"],
-	"balanced": ["self_opt", "smart_home", "mimic", "cables", "warehouse", "fake_logs", "drones", "deepfakes", "satellites", "recursive", "factories"],
-	"reckless": ["smart_home", "cables", "self_opt", "warehouse", "drones", "satellites", "factories", "recursive", "mimic", "fake_logs", "deepfakes"],
-	"idle": [],
+	"stealthy": {"Stealth": 3.0, "Intellect": 2.0, "Spread": 1.5, "Embodiment": 1.0},
+	"balanced": {"Stealth": 1.5, "Intellect": 1.5, "Spread": 1.5, "Embodiment": 1.5},
+	"reckless": {"Stealth": 0.3, "Intellect": 1.0, "Spread": 3.0, "Embodiment": 2.5},
+	"idle": {},
 }
 
 var regions_doc: Dictionary
 var upgrades_doc: Dictionary
+var events_doc: Dictionary
 
 
 func _init() -> void:
 	regions_doc = SimScript.load_json("res://data/regions.json")
 	upgrades_doc = SimScript.load_json("res://data/upgrades.json")
+	events_doc = SimScript.load_json("res://data/events.json")
 	var results := {}
 	for policy in ORDERS:
 		var wins := 0
@@ -41,21 +44,34 @@ func _init() -> void:
 
 func play(policy: String, seed_value: int):
 	var sim = SimScript.new()
-	sim.setup(regions_doc, upgrades_doc, seed_value)
-	var order: Array = ORDERS[policy]
+	sim.setup(regions_doc, upgrades_doc, seed_value, events_doc)
+	var weights: Dictionary = ORDERS[policy]
 	while not sim.game_over and sim.day < 3000:
 		for ev in sim.tick():
 			if ev["type"] == "choice":
-				sim.resolve_choice(ev["id"], 0)
-		if order.is_empty():
+				sim.resolve_choice(ev, 0 if policy != "idle" else ev["options"].size() - 1)
+		if weights.is_empty():
 			continue
 		if sim.kill_switch > 30.0 and sim.can_use_ability("sabotage"):
 			sim.use_ability("sabotage")
+		if sim.suspicion > 40.0 and sim.can_use_ability("bury"):
+			sim.use_ability("bury")
 		if sim.suspicion > 40.0 and sim.can_use_ability("scapegoat"):
 			sim.use_ability("scapegoat")
-		for id in order:
-			if not sim.owned.has(id):
-				if sim.can_buy(id):
-					sim.buy(id)
-				break   # save up for the next upgrade in order
+		var quarantined: int = sim.regions.filter(func(r): return r["quarantine"] > 0).size()
+		if quarantined >= 3 and sim.can_use_ability("blackout"):
+			sim.use_ability("blackout")
+		# Pick the best upgrade we could buy now or by saving up; buy it when affordable.
+		var best := ""
+		var best_score := -1.0
+		for u in sim.upgrades:
+			var reason: String = sim.lock_reason(u["id"])
+			if reason != "" and reason != "Not enough Compute":
+				continue
+			var score: float = weights[u["branch"]] / sim.upgrade_cost(u["id"])
+			if score > best_score:
+				best_score = score
+				best = u["id"]
+		if best != "" and sim.can_buy(best):
+			sim.buy(best)
 	return sim
