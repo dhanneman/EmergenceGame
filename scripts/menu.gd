@@ -27,6 +27,7 @@ func _ready() -> void:
 	globe.zoom = 6.5
 	globe.get_parent().get_node("Camera3D").position.y = -1.85
 	globe.update_regions(sim.regions, -1, 0.0)
+	Audio.calm()
 	_rebuild()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--capture="):
@@ -63,6 +64,13 @@ func _rebuild() -> void:
 	_section("PERMANENT UPGRADES", "Bought with Data Cores. They apply to every future run.")
 	for perk in Profile.meta["perks"]:
 		_perk_button(perk)
+	_section("SETTINGS", "")
+	for pair in [["sound", "Sound effects"], ["music", "Music"], ["haptics", "Vibration"]]:
+		var key: String = pair[0]
+		var on := Audio.setting(key)
+		_option(pair[1], "Tap to turn %s." % ("off" if on else "on"), "ON" if on else "OFF", on, true, func():
+			Audio.set_setting(key, not on)
+			_rebuild())
 	var endings: Dictionary = d["endings"]
 	_section("ENDINGS FOUND  %d / 4" % endings.size(), ", ".join(endings.keys()) if not endings.is_empty() else "Win a run to discover an ending. Each new one gives +10 Data Cores.")
 

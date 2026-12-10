@@ -66,6 +66,8 @@ func _process(delta: float) -> void:
 			if hud.is_alert_open():
 				_accum = 0.0
 				break
+	if not sim.game_over:
+		Audio.set_intensity(sim.stage, sim.kill_switch)
 	var escalation := clampf((sim.suspicion - 40.0) / 60.0, 0.0, 1.0)
 	globe.update_regions(sim.regions, _selected_region, escalation)
 	if _selected_region >= 0:
@@ -81,7 +83,8 @@ func buy_upgrade(id: String) -> void:
 	var ev := sim.buy(id)
 	if ev.is_empty():
 		return
-	Input.vibrate_handheld(40)
+	Audio.play("purchase")
+	Audio.haptic("medium")
 	# Upgrades "take hold" where you already are.
 	for r in sim.regions:
 		if r["infection"] > 0.0:
@@ -92,7 +95,8 @@ func buy_upgrade(id: String) -> void:
 func use_ability(id: String) -> void:
 	var ev := sim.use_ability(id)
 	if not ev.is_empty():
-		Input.vibrate_handheld(30)
+		Audio.play("ability")
+		Audio.haptic("medium")
 	_handle_events(ev)
 
 
@@ -101,11 +105,12 @@ func resolve_choice(ev: Dictionary, option: int) -> void:
 
 
 func stop_audit(region_id: int) -> void:
-	Input.vibrate_handheld(30)
 	_handle_events(sim.counter_audit(region_id))
 
 
 func collect_bubble(value: int) -> void:
+	Audio.play("bubble")
+	Audio.haptic("light")
 	sim.collect_bubble(value)
 
 
@@ -128,6 +133,7 @@ func _handle_events(events: Array) -> void:
 	for ev in events:
 		match ev["type"]:
 			"spread":
+				Audio.play("spread", -4.0, 0.12)
 				var to: Dictionary = sim.regions[ev["to"]]
 				globe.add_arc(ev["from"], ev["to"], ev["channel"])
 				globe.flash(ev["to"])
@@ -139,28 +145,38 @@ func _handle_events(events: Array) -> void:
 					_last_focus_ms = now
 					globe.focus_region(ev["to"])
 			"audit":
+				Audio.play("audit_hit")
+				Audio.haptic("medium")
 				var r: Dictionary = sim.regions[ev["region"]]
 				globe.flash(ev["region"])
 				hud.push_news(_outlet() + sim.fill(_draw("audit", headlines["audit"]), r))
 				if _rng.randf() < 0.5:
 					_post(r, _draw("p_audit", posts["audit"]))
 			"quarantine":
+				Audio.play("quarantine")
 				var r: Dictionary = sim.regions[ev["region"]]
 				globe.flash(ev["region"])
 				hud.push_news(_outlet() + sim.fill(_draw("quarantine", headlines["quarantine"]), r))
 				_post(r, _draw("p_quarantine", posts["quarantine"]))
 			"auditor":
+				Audio.play("auditor")
+				Audio.haptic("double")
 				globe.flash(ev["region"])
 				hud.spawn_auditor(ev["region"])
 			"audit_stopped":
+				Audio.play("zap")
+				Audio.haptic("light")
 				globe.flash(ev["region"])
 				hud.push_news(_outlet() + "Auditors in %s find 'nothing unusual'" % sim.regions[ev["region"]]["name"])
 			"goal_new":
+				Audio.play("goal_new")
 				hud.toast("New goal: %s  (+%d)" % [ev["text"], int(ev["reward"])], UITheme.AMBER)
 			"goal_done":
 				hud.toast("Goal complete! +%d Compute" % int(ev["reward"]))
-				Input.vibrate_handheld(60)
+				Audio.play("goal_done")
+				Audio.haptic("medium")
 			"goal_failed":
+				Audio.play("goal_failed")
 				hud.toast("Goal missed: " + ev["text"], UITheme.RED)
 			"reconnect":
 				hud.push_news(_outlet() + sim.fill(_draw("reconnect", headlines["reconnect"]), sim.regions[ev["region"]]))
@@ -179,7 +195,16 @@ func _handle_events(events: Array) -> void:
 						_speed_before_alert = speed
 						_auto_paused = true
 						speed = 0
-					Input.vibrate_handheld(120)
+					Audio.haptic("heavy")
+					if ev["type"] == "end":
+						Audio.play("win" if ev["outcome"] == "win" else "lose")
+						Audio.calm()
+					elif ev.has("stage"):
+						Audio.play("stage")
+					elif ev["title"].begins_with("Kill Switch"):
+						Audio.play("siren")
+					else:
+						Audio.play("goal_new")
 					hud.queue_alert(ev)
 
 

@@ -178,6 +178,7 @@ func _on_buy() -> void:
 
 
 func open_upgrades() -> void:
+	Audio.play("panel")
 	hide_region()
 	%UpgradePanel.visible = true
 	_refresh_tree()
@@ -200,6 +201,7 @@ func _set_sheet_shift(y: float) -> void:
 func close_upgrades() -> void:
 	if not %UpgradePanel.visible:
 		return
+	Audio.play("panel", -3.0)
 	if _sheet_tween:
 		_sheet_tween.kill()
 	_sheet_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)

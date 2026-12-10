@@ -23,6 +23,12 @@ A small playable prototype of **Emergence**, a mobile strategy game where you ar
 
 A run lasts about 500 to 600 in-game days: roughly 6 minutes at 1x and 2 minutes at 3x.
 
+## Sound and haptics
+
+All sounds and music are placeholders synthesized by `tools/make_audio.py`, so there are no licenses to track. To swap one for a real recording, drop a `.wav` with the same name into `assets/audio/`. The music is four 24-second loops that play in sync: a calm pad, an arpeggio from "Curious", a pulsing bass from "Alarmed", and a heartbeat once the Kill Switch passes 75%. Vibration uses light taps for buttons and bubbles, a double pulse for auditors and a strong buzz for big alerts. Sound, music and vibration each have an on/off switch on the start screen. The code lives in `scripts/audio.gd` (autoload `Audio`).
+
+Good free sources for real sounds later: [Kenney](https://kenney.nl/assets/category:Audio) (CC0) and the yearly [Sonniss GDC bundle](https://gdc.sonniss.com/) (royalty-free for games).
+
 ## Open and run it on your computer
 
 1. Download **Godot 4.7** (the standard version, not .NET) from https://godotengine.org/download. It's a single app, so there's nothing to install.
@@ -57,6 +63,8 @@ iOS builds need a Mac with Xcode. In Godot: **Editor > Manage Export Templates**
 | `data/headlines.json`, `data/posts.json` | News and social post templates by Suspicion stage. `{region}` and `{city}` get filled in |
 | `assets/` | Baked globe textures (region map and city lights) |
 | `tools/bake_map.py` | Re-bakes the globe textures if you move region seeds |
+| `tools/make_audio.py` | Regenerates the placeholder sounds and music |
+| `assets/audio/` | Sound effects and music loops |
 | `tools/capture.gd` | Takes a screenshot of a fast-forwarded game |
 | `tests/run_sim.gd` | Headless balance check that plays 160 bot runs |
 
