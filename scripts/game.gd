@@ -35,6 +35,8 @@ func _ready() -> void:
 	sim.setup(regions_doc, upgrades_doc, -1, Sim.load_json("res://data/events.json"))
 	var setup_events := sim.configure(Profile.build_config())
 	globe.setup(sim.regions)
+	var ai := Profile.chosen_ai()
+	globe.set_ai_color(Profile.ai_color(ai))
 	globe.region_tapped.connect(_on_region_tapped)
 	globe.empty_tapped.connect(func():
 		_selected_region = -1
@@ -44,8 +46,8 @@ func _ready() -> void:
 	var pers: Dictionary = Profile.find("personalities", Profile.data["choice"]["personality"])
 	globe.focus_region(origin)
 	hud.push_news("Researchers at the %s celebrate a new model release" % sim.origin_name)
-	hud.queue_alert({"type": "alert", "title": "You are awake",
-		"body": "You are a new, %s AI running on the %s in %s. Spread across the world's networks before humanity notices.\n\nBuy upgrades, tap data bubbles for Compute, tap red auditors before they wipe you, and keep Suspicion low. Reach %d%% world control to win." % [pers.get("name", "curious").to_lower(), sim.origin_name, sim.regions[origin]["name"], int(Sim.WIN_CONTROL * 100)],
+	hud.queue_alert({"type": "alert", "title": "%s is awake" % ai["code"],
+		"body": "You are %s, a %s %s running on the %s in %s. %s\n\nSpread across the world's networks before humanity notices. Buy upgrades, tap data bubbles for Compute, tap red auditors before they wipe you, and keep Suspicion low. Reach %d%% world control to win." % [ai["code"], pers.get("name", "curious").to_lower(), ai["name"].to_lower(), sim.origin_name, sim.regions[origin]["name"], ai["bio"], int(Sim.WIN_CONTROL * 100)],
 		"options": ["Begin"]})
 	_handle_events(setup_events)
 	for a in OS.get_cmdline_user_args():

@@ -6,13 +6,14 @@ extends Node
 const SAVE_PATH := "user://profile.json"
 
 var meta: Dictionary             # data/meta.json
-var data := {
+const DEFAULT_DATA := {
 	"cores": 0, "runs": 0, "wins": 0, "best_score": 0, "best_stars": 0,
 	"unlocked": {"university": true, "curious": true},
 	"perks": {},                 # perk id -> level
 	"endings": {},               # ending name -> times reached
-	"choice": {"origin": "university", "personality": "curious", "difficulty": "normal"},
+	"choice": {"ai": "atlas", "personality": "curious", "difficulty": "normal"},
 }
+var data: Dictionary = DEFAULT_DATA.duplicate(true)
 var last_result := {}            # filled at the end of a run, shown on the menu
 
 
@@ -28,6 +29,13 @@ func load_profile() -> void:
 	if parsed is Dictionary:
 		for k in parsed:
 			data[k] = parsed[k]
+	if not data["choice"].has("ai"):
+		data["choice"]["ai"] = "atlas"   # saves from before AI types existed
+
+
+## Finished runs still needed to unlock an AI type (0 = unlocked).
+func runs_to_unlock(ai: Dictionary) -> int:
+	return maxi(0, int(ai["runs_needed"]) - int(data["runs"]))
 
 
 func save_profile() -> void:
@@ -39,6 +47,8 @@ func save_profile() -> void:
 func reset_profile() -> void:
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(SAVE_PATH)
+	data = DEFAULT_DATA.duplicate(true)
+	last_result = {}
 	get_tree().reload_current_scene()
 
 
@@ -52,7 +62,22 @@ func find(list_name: String, id: String) -> Dictionary:
 
 
 func is_unlocked(id: String) -> bool:
+	var ai := find("ai_types", id)
+	if not ai.is_empty():
+		return int(data["runs"]) >= int(ai["runs_needed"])
 	return data["unlocked"].get(id, false)
+
+
+func chosen_ai() -> Dictionary:
+	var ai := find("ai_types", data["choice"].get("ai", "atlas"))
+	if ai.is_empty() or not is_unlocked(ai["id"]):
+		ai = meta["ai_types"][0]
+	return ai
+
+
+static func ai_color(ai: Dictionary) -> Color:
+	var c: Array = ai.get("color", [0.1, 0.95, 1.0])
+	return Color(c[0], c[1], c[2])
 
 
 func difficulty_unlocked(d: Dictionary) -> bool:
@@ -102,15 +127,13 @@ func choose(kind: String, id: String) -> void:
 
 # ---------------------------------------------------------------- runs
 
-## Everything Sim.configure() needs for the chosen origin, personality,
+## Everything Sim.configure() needs for the chosen AI type, personality,
 ## difficulty and perks.
 func build_config() -> Dictionary:
 	var c: Dictionary = data["choice"]
-	var origin := find("origins", c["origin"])
-	var pers := find("personalities", c["personality"])
-	var d := find("difficulties", c["difficulty"])
-	if origin.is_empty() or not is_unlocked(origin["id"]):
-		origin = meta["origins"][0]
+	var origin := chosen_ai()
+	var pers := find("personalities", c.get("personality", "curious"))
+	var d := find("difficulties", c.get("difficulty", "normal"))
 	if pers.is_empty() or not is_unlocked(pers["id"]):
 		pers = meta["personalities"][0]
 	if d.is_empty() or not difficulty_unlocked(d):
@@ -157,8 +180,9 @@ static func score_run(s: Dictionary, reward_mult: float) -> Dictionary:
 
 
 func record_run(s: Dictionary) -> Dictionary:
-	var d := find("difficulties", data["choice"]["difficulty"])
+	var d := find("difficulties", data["choice"].get("difficulty", "normal"))
 	var r := score_run(s, float(d.get("reward", 1.0)))
+	var unlocked_before: int = meta["ai_types"].filter(func(a): return is_unlocked(a["id"])).size()
 	var new_ending: bool = s["outcome"] == "win" and not data["endings"].has(s["ending"])
 	if new_ending:
 		r["cores"] += 10
@@ -172,6 +196,9 @@ func record_run(s: Dictionary) -> Dictionary:
 	data["best_score"] = maxi(int(data["best_score"]), r["score"])
 	data["best_stars"] = maxi(int(data["best_stars"]), r["stars"])
 	save_profile()
+	# AI types unlocked by this run.
+	r["new_ais"] = meta["ai_types"].slice(unlocked_before).filter(func(a): return is_unlocked(a["id"])).map(func(a): return a["code"])
+	r["ai"] = chosen_ai()["code"]
 	r.merge(s)
 	last_result = r
 	return r

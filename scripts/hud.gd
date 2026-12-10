@@ -247,6 +247,8 @@ func _show_next_alert() -> void:
 				r["cores"], "  (incl. +10 for a new ending)" if r["new_ending"] else ""]
 			if not r["star_notes"].is_empty():
 				%AlertBody.text += "\nStars: " + ", ".join(r["star_notes"])
+			for code in r.get("new_ais", []):
+				%AlertBody.text += "\nNew AI unlocked: " + code
 	elif ev.has("stage"):
 		title_color = STAGE_COLORS[ev["stage"]]
 	elif ev["type"] == "choice":

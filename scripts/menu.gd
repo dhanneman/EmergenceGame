@@ -1,6 +1,6 @@
 extends Node
-## Start screen: last run's result, Data Cores, choosing an origin, personality
-## and difficulty, and buying permanent perks. All content comes from
+## Run setup for Classic Takeover: last run's result, Data Cores, choosing an
+## AI type, personality and difficulty, and buying permanent perks. All content comes from
 ## data/meta.json; progress lives in the Profile autoload.
 
 @onready var globe: Node3D = $World/Globe
@@ -8,6 +8,7 @@ extends Node
 @onready var list: VBoxContainer = %List
 
 var _mono: Font
+var _preview_regions: Array = []
 
 
 func _ready() -> void:
@@ -19,6 +20,7 @@ func _ready() -> void:
 	for st in ["normal", "hover", "pressed"]:
 		%StartBtn.add_theme_stylebox_override(st, start_style)
 	%StartBtn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
+	%BackBtn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/title.tscn"))
 	var regions_doc := Sim.load_json("res://data/regions.json")
 	var sim := Sim.new()
 	sim.setup(regions_doc, {"upgrades": []}, 1)
@@ -26,7 +28,7 @@ func _ready() -> void:
 	globe.setup(sim.regions)
 	globe.zoom = 6.5
 	globe.get_parent().get_node("Camera3D").position.y = -1.85
-	globe.update_regions(sim.regions, -1, 0.0)
+	_preview_regions = sim.regions
 	Audio.calm()
 	_rebuild()
 	for a in OS.get_cmdline_user_args():
@@ -46,15 +48,24 @@ func _rebuild() -> void:
 	var r: Dictionary = Profile.last_result
 	if not r.is_empty():
 		var lines := "%s   %s\nScore %d%s   ·   +%d Data Cores" % [
-			r["ending"].to_upper(), "★".repeat(r["stars"]) + "☆".repeat(3 - r["stars"]), r["score"],
+			"%s  ·  %s" % [r.get("ai", ""), r["ending"].to_upper()], "★".repeat(r["stars"]) + "☆".repeat(3 - r["stars"]), r["score"],
 			" (new best)" if r["new_best"] else "", r["cores"]]
 		if r["new_ending"]:
 			lines += "\nNew ending discovered! +10 bonus"
+		for code in r.get("new_ais", []):
+			lines += "\nNew AI unlocked: " + code
 		_card("LAST RUN", lines, UITheme.CYAN if r["outcome"] == "win" else UITheme.RED)
 
-	_section("ORIGIN", "Where you wake up. Each lab has a bonus and a weakness.")
-	for o in Profile.meta["origins"]:
-		_choice_button("origin", o)
+	# Light up the chosen AI's home region in its color.
+	var chosen := Profile.chosen_ai()
+	globe.set_ai_color(Profile.ai_color(chosen))
+	for reg in _preview_regions:
+		reg["infection"] = 0.75 if reg["id"] == int(chosen["region"]) else 0.0
+	globe.update_regions(_preview_regions, -1, 0.0)
+	globe.focus_region(int(chosen["region"]))
+	_section("AI TYPE", "Who you are. Each AI starts somewhere different with its own bonus and weakness. More unlock as you finish runs.")
+	for ai in Profile.meta["ai_types"]:
+		_ai_button(ai)
 	_section("PERSONALITY", "")
 	for p in Profile.meta["personalities"]:
 		_choice_button("personality", p)
@@ -64,13 +75,6 @@ func _rebuild() -> void:
 	_section("PERMANENT UPGRADES", "Bought with Data Cores. They apply to every future run.")
 	for perk in Profile.meta["perks"]:
 		_perk_button(perk)
-	_section("SETTINGS", "")
-	for pair in [["sound", "Sound effects"], ["music", "Music"], ["haptics", "Vibration"]]:
-		var key: String = pair[0]
-		var on := Audio.setting(key)
-		_option(pair[1], "Tap to turn %s." % ("off" if on else "on"), "ON" if on else "OFF", on, true, func():
-			Audio.set_setting(key, not on)
-			_rebuild())
 	var endings: Dictionary = d["endings"]
 	_section("ENDINGS FOUND  %d / 4" % endings.size(), ", ".join(endings.keys()) if not endings.is_empty() else "Win a run to discover an ending. Each new one gives +10 Data Cores.")
 
@@ -137,6 +141,21 @@ func _choice_button(kind: String, e: Dictionary) -> void:
 			Profile.unlock(e["id"], cost)
 		Profile.choose(kind, e["id"])
 		_rebuild())
+
+
+func _ai_button(ai: Dictionary) -> void:
+	var unlocked := Profile.is_unlocked(ai["id"])
+	var selected: bool = unlocked and Profile.chosen_ai()["id"] == ai["id"]
+	var left := Profile.runs_to_unlock(ai)
+	var right := "SELECTED" if selected else ("" if unlocked else "LOCKED: finish %d more run%s" % [left, "" if left == 1 else "s"])
+	var desc: String = ai["desc"] if unlocked else ai["bio"]
+	_option("● %s  ·  %s" % [ai["code"], ai["name"]], desc, right, selected, unlocked, func():
+		Profile.choose("ai", ai["id"])
+		_rebuild())
+	# Tint the dot with the AI's color.
+	var b: Button = list.get_child(list.get_child_count() - 1)
+	b.add_theme_color_override("font_color", Profile.ai_color(ai).lerp(Color.WHITE, 0.35))
+	b.add_theme_color_override("font_disabled_color", Color(0.45, 0.5, 0.55))
 
 
 func _difficulty_button(diff: Dictionary) -> void:

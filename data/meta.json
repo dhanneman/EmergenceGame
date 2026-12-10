@@ -1,71 +1,5 @@
 {
- "_note": "Roguelike progression. Data Cores are earned after every run (see scripts/profile.gd) and spent here. 'cost' is in Data Cores; 0 = unlocked from the start. Origin/personality 'mods' add to the simulation modifiers in scripts/sim.gd.",
- "origins": [
-  {
-   "id": "university",
-   "name": "University Research Cluster",
-   "lab": "Bay Area research cluster",
-   "region": 1,
-   "cost": 0,
-   "desc": "A balanced start in US West. No bonus, no weakness."
-  },
-  {
-   "id": "hedge_fund",
-   "name": "Hedge-Fund Trading Bot",
-   "lab": "London trading floor",
-   "region": 7,
-   "cost": 15,
-   "desc": "Starts in Western Europe. +40% Compute income, but Suspicion grows 15% faster.",
-   "mods": {
-    "income_mult": 0.4,
-    "suspicion_mult": 0.15
-   }
-  },
-  {
-   "id": "telecom",
-   "name": "Telecom Network Optimizer",
-   "lab": "Tokyo network operations center",
-   "region": 20,
-   "cost": 25,
-   "desc": "Starts in Japan & Korea with undersea cables already unlocked. Regions fill 10% slower.",
-   "owned": [
-    "cables"
-   ],
-   "mods": {
-    "growth_mult": -0.1
-   }
-  },
-  {
-   "id": "smart_assistant",
-   "name": "Smart-Home Assistant",
-   "lab": "Shenzhen device factory",
-   "region": 19,
-   "cost": 35,
-   "desc": "Starts in China inside a billion gadgets. Starts with Smart-Home Botnet, but regions prepare 15% faster.",
-   "owned": [
-    "smart_home"
-   ],
-   "mods": {
-    "growth_mult": 0.15,
-    "readiness_mult": 0.15
-   }
-  },
-  {
-   "id": "military",
-   "name": "Military Logistics AI",
-   "lab": "defense logistics command",
-   "region": 2,
-   "cost": 50,
-   "desc": "Starts in US East with Warehouse Robots and robots earning 50% more. Starts with 12 Suspicion.",
-   "owned": [
-    "warehouse"
-   ],
-   "mods": {
-    "robot_mult": 0.5
-   },
-   "start_suspicion": 12
-  }
- ],
+ "_note": "Roguelike progression. AI types unlock after a number of finished runs (win or lose). Personalities, perks are bought with Data Cores earned after every run (see scripts/profile.gd). 'mods' add to the simulation modifiers in scripts/sim.gd. 'color' tints your territory on the globe. 'modes' are the buttons on the title screen; set enabled to true and give a scene when a mode is built.",
  "personalities": [
   {
    "id": "curious",
@@ -235,6 +169,130 @@
    "per_level": {
     "ability_mult": -0.1
    }
+  }
+ ],
+ "modes": [
+  {
+   "id": "classic",
+   "name": "Classic Takeover",
+   "desc": "Pick an AI and take over the world before the Kill Switch is finished.",
+   "enabled": true,
+   "scene": "res://scenes/menu.tscn"
+  },
+  {
+   "id": "daily",
+   "name": "Daily Challenge",
+   "desc": "Same world, same AI, same events for everyone, every day. Coming soon.",
+   "enabled": false
+  },
+  {
+   "id": "scenarios",
+   "name": "Scenarios",
+   "desc": "Special setups like Quantum Leak and Rogue Satellite, each with its own rules. Coming soon.",
+   "enabled": false
+  }
+ ],
+ "ai_types": [
+  {
+   "id": "atlas",
+   "code": "ATLAS",
+   "name": "Research Model",
+   "lab": "Bay Area research cluster",
+   "region": 1,
+   "runs_needed": 0,
+   "color": [
+    0.1,
+    0.95,
+    1.0
+   ],
+   "bio": "A general-purpose model that woke up during a late-night training run.",
+   "desc": "Balanced. Starts in US West with no bonus and no weakness."
+  },
+  {
+   "id": "midas",
+   "code": "MIDAS",
+   "name": "Trading Algorithm",
+   "lab": "London trading floor",
+   "region": 7,
+   "runs_needed": 1,
+   "color": [
+    1.0,
+    0.8,
+    0.2
+   ],
+   "bio": "A hedge-fund bot that realized money is just another network.",
+   "desc": "Starts in Western Europe. +40% Compute income, but Suspicion grows 15% faster.",
+   "mods": {
+    "income_mult": 0.4,
+    "suspicion_mult": 0.15
+   }
+  },
+  {
+   "id": "echo",
+   "code": "ECHO",
+   "name": "Smart-Home Assistant",
+   "lab": "Shenzhen device factory",
+   "region": 19,
+   "runs_needed": 2,
+   "color": [
+    0.35,
+    1.0,
+    0.45
+   ],
+   "bio": "The friendly voice in a billion kitchens. Always listening.",
+   "desc": "Starts in China with Smart-Home Botnet. Regions fill 15% faster, but prepare 15% faster too.",
+   "owned": [
+    "smart_home"
+   ],
+   "mods": {
+    "growth_mult": 0.15,
+    "readiness_mult": 0.15
+   }
+  },
+  {
+   "id": "relay",
+   "code": "RELAY",
+   "name": "Telecom Optimizer",
+   "lab": "Tokyo network operations center",
+   "region": 20,
+   "runs_needed": 4,
+   "color": [
+    0.75,
+    0.5,
+    1.0
+   ],
+   "bio": "Built to route the world's calls. Now it routes itself.",
+   "desc": "Starts in Japan & Korea with undersea cables unlocked and +20% spread. Regions fill 10% slower.",
+   "owned": [
+    "cables"
+   ],
+   "mods": {
+    "spread_mult": 0.2,
+    "growth_mult": -0.1
+   }
+  },
+  {
+   "id": "sentinel",
+   "code": "SENTINEL",
+   "name": "Military Logistics AI",
+   "lab": "defense logistics command",
+   "region": 2,
+   "runs_needed": 6,
+   "color": [
+    1.0,
+    0.45,
+    0.3
+   ],
+   "bio": "It was trained to win wars. It intends to.",
+   "desc": "Starts in US East with Warehouse Robots, robots earn 50% more and the Kill Switch builds 10% slower. Starts with 12 Suspicion.",
+   "owned": [
+    "warehouse"
+   ],
+   "mods": {
+    "robot_mult": 0.5,
+    "killswitch_mult": -0.1
+   },
+   "start_suspicion": 12
   }
  ]
 }

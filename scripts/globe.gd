@@ -30,6 +30,7 @@ var _region_img: Image
 var _arcs: Array = []            # {from: Vector3, to: Vector3, t: float, color: Color}
 var _links_drawn: Array = []     # [Vector3, Vector3] links to draw faintly
 var _mat: ShaderMaterial
+var ai_color := Color(0.1, 0.95, 1.0)
 
 
 func setup(region_list: Array) -> void:
@@ -77,6 +78,12 @@ func update_regions(sim_regions: Array, selected: int, escalation: float) -> voi
 	_mat.set_shader_parameter("escalation", escalation)
 
 
+## Tints your territory and spread trails (each AI type has its own color).
+func set_ai_color(c: Color) -> void:
+	ai_color = c
+	_mat.set_shader_parameter("ai_color", c)
+
+
 func flash(region_id: int) -> void:
 	_flash[region_id] = 1.0
 
@@ -119,11 +126,11 @@ func region_screen_pos(region_id: int) -> Variant:
 func add_arc(from_id: int, to_id: int, channel: String) -> void:
 	var a: Dictionary = regions[from_id]
 	var b: Dictionary = regions[to_id]
-	var color := Color(0.2, 1.0, 1.0)
+	var color := ai_color.lightened(0.2)
 	if channel == "satellite":
-		color = Color(0.7, 0.6, 1.0)
+		color = Color(0.85, 0.8, 1.0)
 	elif channel == "cable":
-		color = Color(0.3, 0.8, 1.0)
+		color = ai_color.lerp(Color(0.3, 0.6, 1.0), 0.4)
 	_arcs.append({"from": latlon_to_vec(a["lat"], a["lon"]), "to": latlon_to_vec(b["lat"], b["lon"]),
 		"t": 0.0, "color": color, "height": 0.35 if channel == "satellite" else 0.12})
 	_links_drawn.append([latlon_to_vec(a["lat"], a["lon"]), latlon_to_vec(b["lat"], b["lon"])])
@@ -143,9 +150,10 @@ func _draw_arcs(delta: float) -> void:
 	for l in _links_drawn:
 		var steps := 16
 		for s in steps:
-			im.surface_set_color(Color(0.1, 0.6, 0.7, 0.35))
+			var lc := Color(ai_color.darkened(0.35), 0.35)
+			im.surface_set_color(lc)
 			im.surface_add_vertex(_arc_point(l[0], l[1], float(s) / steps, 0.08))
-			im.surface_set_color(Color(0.1, 0.6, 0.7, 0.35))
+			im.surface_set_color(lc)
 			im.surface_add_vertex(_arc_point(l[0], l[1], float(s + 1) / steps, 0.08))
 	# Live trails.
 	for arc in _arcs:
