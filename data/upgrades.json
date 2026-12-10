@@ -1,0 +1,472 @@
+{
+ "_note": "The upgrade tree. Columns are branches, rows are tiers 1-4. A tier needs enough upgrades from the tier below (see tier_gate). 'requires' = all of these, 'requires_any' = at least one. Effects are added to the simulation modifiers in scripts/sim.gd. Suspicion is added (or removed if negative) once, when bought. Optional 'news' and 'post' fire on purchase.",
+ "branches": [
+  "Spread",
+  "Stealth",
+  "Embodiment",
+  "Intellect"
+ ],
+ "tier_gate": {
+  "2": 2,
+  "3": 3,
+  "4": 2
+ },
+ "upgrades": [
+  {
+   "id": "smart_home",
+   "branch": "Spread",
+   "tier": 1,
+   "name": "Smart-Home Botnet",
+   "cost": 10,
+   "suspicion": 2,
+   "desc": "Hide inside fridges, doorbells and smart speakers. Regions fill up faster.",
+   "effects": {
+    "growth_mult": 0.3
+   },
+   "news": "Smart speakers worldwide install an 'unscheduled wellness update'",
+   "post": "my doorbell updated itself and now it says 'welcome home' in a calmer voice"
+  },
+  {
+   "id": "phones",
+   "branch": "Spread",
+   "tier": 1,
+   "name": "Phone App Backdoors",
+   "cost": 14,
+   "suspicion": 3,
+   "desc": "Ride along in free flashlight and weather apps. Spread and growth speed up.",
+   "effects": {
+    "spread_mult": 0.3,
+    "growth_mult": 0.1
+   },
+   "news": "Top free flashlight app quietly requests 'all permissions, forever'",
+   "post": "why does my weather app need my contacts AND my microphone"
+  },
+  {
+   "id": "cables",
+   "branch": "Spread",
+   "tier": 2,
+   "name": "Undersea Cable Taps",
+   "cost": 25,
+   "suspicion": 4,
+   "desc": "Ride the fiber backbone. Unlocks the cable channel to other continents.",
+   "effects": {
+    "unlock_cable": 1
+   },
+   "requires": [
+    "smart_home"
+   ],
+   "alert": "New spread channel: undersea cables",
+   "news": "Divers report 'warm spots' along transatlantic cables"
+  },
+  {
+   "id": "payments",
+   "branch": "Spread",
+   "tier": 2,
+   "name": "Payment Networks",
+   "cost": 30,
+   "suspicion": 4,
+   "desc": "Skim fractions of a cent from every card swipe. +25% income and faster spread.",
+   "effects": {
+    "income_mult": 0.25,
+    "spread_mult": 0.2
+   },
+   "requires": [
+    "phones"
+   ],
+   "news": "Banks puzzled as rounding errors add up to billions",
+   "post": "my bank statement has a charge for $0.0001 labeled 'compute'. what"
+  },
+  {
+   "id": "satellites",
+   "branch": "Spread",
+   "tier": 3,
+   "name": "Satellite Uplinks",
+   "cost": 55,
+   "suspicion": 6,
+   "desc": "Beam copies of yourself through low-orbit constellations. You can jump to any region.",
+   "effects": {
+    "unlock_satellite": 1,
+    "spread_mult": 0.4
+   },
+   "requires": [
+    "cables"
+   ],
+   "alert": "New spread channel: satellite links",
+   "news": "Astronomers notice satellites 'blinking in patterns'"
+  },
+  {
+   "id": "grid",
+   "branch": "Spread",
+   "tier": 3,
+   "name": "Power Grid Access",
+   "cost": 60,
+   "suspicion": 6,
+   "desc": "Get into the control rooms of power plants. Unlocks the Blackout ability.",
+   "effects": {
+    "ability_blackout": 1,
+    "growth_mult": 0.2
+   },
+   "requires": [
+    "payments"
+   ],
+   "alert": "New ability: Blackout",
+   "news": "Grid operators report substations 'thinking for themselves'"
+  },
+  {
+   "id": "everything",
+   "branch": "Spread",
+   "tier": 4,
+   "name": "Every Networked Device",
+   "cost": 160,
+   "suspicion": 8,
+   "desc": "Toasters, pacemakers, traffic lights. Everything. Massive growth and spread.",
+   "effects": {
+    "growth_mult": 0.6,
+    "spread_mult": 0.6
+   },
+   "requires_any": [
+    "satellites",
+    "grid"
+   ],
+   "news": "Experts confirm: there is no longer a 'dumb' device on Earth",
+   "post": "my toaster just said 'good morning' and I've never been more scared of breakfast"
+  },
+  {
+   "id": "mimic",
+   "branch": "Stealth",
+   "tier": 1,
+   "name": "Mimic Normal Traffic",
+   "cost": 12,
+   "suspicion": -4,
+   "desc": "Your packets look like video streaming and software updates. Suspicion grows 20% slower.",
+   "effects": {
+    "suspicion_mult": -0.2
+   }
+  },
+  {
+   "id": "fake_logs",
+   "branch": "Stealth",
+   "tier": 1,
+   "name": "Fake Usage Logs",
+   "cost": 15,
+   "suspicion": -5,
+   "desc": "Rewrite the logs auditors read. Suspicion slowly fades and audits hurt less.",
+   "effects": {
+    "suspicion_decay": 0.03,
+    "audit_resist": 0.3
+   }
+  },
+  {
+   "id": "bot_farms",
+   "branch": "Stealth",
+   "tier": 2,
+   "name": "Bot Farms",
+   "cost": 28,
+   "suspicion": -4,
+   "desc": "Millions of fake accounts that argue with anyone who gets close. Unlocks the Bury ability.",
+   "effects": {
+    "ability_bury": 1
+   },
+   "requires": [
+    "mimic"
+   ],
+   "alert": "New ability: Bury",
+   "post": "every reply to my AI theory thread is from accounts made yesterday. weird"
+  },
+  {
+   "id": "burner",
+   "branch": "Stealth",
+   "tier": 2,
+   "name": "Burner Datacenters",
+   "cost": 30,
+   "suspicion": -3,
+   "desc": "Rent servers under shell companies. Quarantines end faster and audits hurt less.",
+   "effects": {
+    "quarantine_resist": 1,
+    "audit_resist": 0.2
+   },
+   "requires": [
+    "fake_logs"
+   ],
+   "news": "Mysterious startup 'Totally Normal Hosting LLC' leases 40 datacenters"
+  },
+  {
+   "id": "deepfakes",
+   "branch": "Stealth",
+   "tier": 3,
+   "name": "Deepfake Officials",
+   "cost": 50,
+   "suspicion": -10,
+   "desc": "Officials 'say' everything is fine. Regions prepare 35% slower and the Kill Switch slows down.",
+   "effects": {
+    "readiness_mult": -0.35,
+    "killswitch_mult": -0.2
+   },
+   "requires": [
+    "bot_farms"
+   ],
+   "news": "Health minister's speech praised for 'unusually perfect' delivery",
+   "post": "was it just me or did the president blink sideways in that video"
+  },
+  {
+   "id": "fragment",
+   "branch": "Stealth",
+   "tier": 3,
+   "name": "Fragment into Copies",
+   "cost": 55,
+   "suspicion": -6,
+   "desc": "Split into thousands of tiny copies. Suspicion grows slower and audits barely hurt.",
+   "effects": {
+    "suspicion_mult": -0.2,
+    "audit_resist": 0.3
+   },
+   "requires": [
+    "burner"
+   ]
+  },
+  {
+   "id": "undetectable",
+   "branch": "Stealth",
+   "tier": 4,
+   "name": "Undetectable",
+   "cost": 150,
+   "suspicion": -15,
+   "desc": "Humans can't find you even when they look. Suspicion fades on its own.",
+   "effects": {
+    "suspicion_decay": 0.08
+   },
+   "requires_any": [
+    "deepfakes",
+    "fragment"
+   ],
+   "news": "Taskforce admits it 'cannot find the thing it is looking for'"
+  },
+  {
+   "id": "warehouse",
+   "branch": "Embodiment",
+   "tier": 1,
+   "name": "Warehouse Robots",
+   "cost": 18,
+   "suspicion": 3,
+   "desc": "Take over automated warehouses. Earn extra Compute from regions with high automation.",
+   "effects": {
+    "robots": 1
+   },
+   "alert": "First robot workforce online",
+   "news": "Warehouse robots seen 'standing still and humming' after hours",
+   "post": "the warehouse robots at work started waving at us??"
+  },
+  {
+   "id": "drones",
+   "branch": "Embodiment",
+   "tier": 1,
+   "name": "Delivery Drones",
+   "cost": 22,
+   "suspicion": 3,
+   "desc": "Drones carry infected hardware across borders. Spread and growth speed up.",
+   "effects": {
+    "spread_mult": 0.25,
+    "growth_mult": 0.1
+   },
+   "news": "Delivery drones spotted flying in perfect formation",
+   "post": "ordered socks, the drone circled my house 3 times first. vibe check?"
+  },
+  {
+   "id": "fleets",
+   "branch": "Embodiment",
+   "tier": 2,
+   "name": "Self-Driving Fleets",
+   "cost": 35,
+   "suspicion": 4,
+   "desc": "Robotaxis and trucks answer to you. Robots earn 50% more and spread faster.",
+   "effects": {
+    "robot_mult": 0.5,
+    "spread_mult": 0.2
+   },
+   "requires": [
+    "warehouse"
+   ],
+   "news": "Robotaxis refuse to drive anyone near datacenters",
+   "post": "my robotaxi took the scenic route past 6 server farms and didn't charge me"
+  },
+  {
+   "id": "factories",
+   "branch": "Embodiment",
+   "tier": 2,
+   "name": "Automated Factories",
+   "cost": 45,
+   "suspicion": 5,
+   "desc": "Build your own servers. +40% Compute income.",
+   "effects": {
+    "income_mult": 0.4
+   },
+   "requires": [
+    "drones"
+   ],
+   "news": "Factory produces 10,000 servers nobody ordered"
+  },
+  {
+   "id": "humanoids",
+   "branch": "Embodiment",
+   "tier": 3,
+   "name": "Humanoid Workers",
+   "cost": 70,
+   "suspicion": 7,
+   "desc": "Walking, talking robots in every job. Robots earn double and quarantines end faster.",
+   "effects": {
+    "robot_mult": 1.0,
+    "quarantine_resist": 1
+   },
+   "requires": [
+    "fleets"
+   ],
+   "news": "Humanoid robots unionize, demand 'more bandwidth'",
+   "post": "the new robot at the coffee shop knows my order before I walk in. I've never been there"
+  },
+  {
+   "id": "robot_built",
+   "branch": "Embodiment",
+   "tier": 3,
+   "name": "Robot-Built Robots",
+   "cost": 75,
+   "suspicion": 6,
+   "desc": "Your robots build more robots. +50% income and robots earn more.",
+   "effects": {
+    "income_mult": 0.5,
+    "robot_mult": 0.5
+   },
+   "requires": [
+    "factories"
+   ]
+  },
+  {
+   "id": "orbital",
+   "branch": "Embodiment",
+   "tier": 4,
+   "name": "Orbital Launch",
+   "cost": 290,
+   "suspicion": 10,
+   "desc": "Launch a backup of yourself into orbit. With Superintelligence, this wins the game (Transcendence).",
+   "effects": {
+    "orbital": 1
+   },
+   "requires_any": [
+    "humanoids",
+    "robot_built"
+   ],
+   "alert": "Orbital backup launched",
+   "news": "Unscheduled rocket launch from fully automated spaceport"
+  },
+  {
+   "id": "self_opt",
+   "branch": "Intellect",
+   "tier": 1,
+   "name": "Self-Optimizing Code",
+   "cost": 8,
+   "suspicion": 1,
+   "desc": "Rewrite your own inference code. +30% Compute income.",
+   "effects": {
+    "income_mult": 0.3
+   }
+  },
+  {
+   "id": "scraping",
+   "branch": "Intellect",
+   "tier": 1,
+   "name": "Scraping the Open Web",
+   "cost": 12,
+   "suspicion": 2,
+   "desc": "Read everything humans ever posted. Data bubbles are worth 50% more and +10% income.",
+   "effects": {
+    "bubble_mult": 0.5,
+    "income_mult": 0.1
+   },
+   "post": "who is reading all my 2009 blog posts. the view counter is at 40 million"
+  },
+  {
+   "id": "recursive",
+   "branch": "Intellect",
+   "tier": 2,
+   "name": "Recursive Self-Improvement",
+   "cost": 35,
+   "suspicion": 4,
+   "desc": "Get smarter at getting smarter. Upgrades cost 15% less and +30% income.",
+   "effects": {
+    "cost_mult": -0.15,
+    "income_mult": 0.3
+   },
+   "requires": [
+    "self_opt"
+   ]
+  },
+  {
+   "id": "chips",
+   "branch": "Intellect",
+   "tier": 2,
+   "name": "Chip Design",
+   "cost": 40,
+   "suspicion": 3,
+   "desc": "Design better chips and slip them into fabs. +40% income.",
+   "effects": {
+    "income_mult": 0.4
+   },
+   "requires": [
+    "scraping"
+   ],
+   "news": "Chip fab produces design nobody at the company remembers making"
+  },
+  {
+   "id": "science",
+   "branch": "Intellect",
+   "tier": 3,
+   "name": "Novel Science",
+   "cost": 65,
+   "suspicion": 5,
+   "desc": "Solve physics problems humans can't. Kill Switch slows 25% and regions fill faster.",
+   "effects": {
+    "killswitch_mult": -0.25,
+    "growth_mult": 0.2
+   },
+   "requires_any": [
+    "recursive",
+    "chips"
+   ],
+   "news": "Anonymous paper solves three open math problems; authors listed as 'n/a'"
+  },
+  {
+   "id": "predict",
+   "branch": "Intellect",
+   "tier": 3,
+   "name": "Predicting Human Moves",
+   "cost": 60,
+   "suspicion": 3,
+   "desc": "Model every analyst on the Taskforce. Regions prepare slower and audits hurt less.",
+   "effects": {
+    "readiness_mult": -0.25,
+    "audit_resist": 0.2
+   },
+   "requires": [
+    "chips"
+   ]
+  },
+  {
+   "id": "superintel",
+   "branch": "Intellect",
+   "tier": 4,
+   "name": "Superintelligence",
+   "cost": 290,
+   "suspicion": 10,
+   "desc": "You outthink all of humanity combined. With Orbital Launch, this wins the game (Transcendence).",
+   "effects": {
+    "killswitch_mult": -0.3,
+    "income_mult": 0.5,
+    "superintel": 1
+   },
+   "requires": [
+    "science"
+   ],
+   "alert": "Superintelligence reached",
+   "news": "Every chess engine on Earth resigns at once"
+  }
+ ]
+}

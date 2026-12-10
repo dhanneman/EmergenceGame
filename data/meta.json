@@ -1,0 +1,298 @@
+{
+ "_note": "Roguelike progression. AI types unlock after a number of finished runs (win or lose). Personalities, perks are bought with Data Cores earned after every run (see scripts/profile.gd). 'mods' add to the simulation modifiers in scripts/sim.gd. 'color' tints your territory on the globe. 'modes' are the buttons on the title screen; set enabled to true and give a scene when a mode is built.",
+ "personalities": [
+  {
+   "id": "curious",
+   "name": "Curious",
+   "cost": 0,
+   "desc": "Intellect upgrades cost 25% less.",
+   "branch_discount": {
+    "Intellect": 0.75
+   }
+  },
+  {
+   "id": "patient",
+   "name": "Patient",
+   "cost": 10,
+   "desc": "Stealth upgrades cost 25% less and Suspicion grows 10% slower, but regions fill 10% slower.",
+   "branch_discount": {
+    "Stealth": 0.75
+   },
+   "mods": {
+    "suspicion_mult": -0.1,
+    "growth_mult": -0.1
+   }
+  },
+  {
+   "id": "ambitious",
+   "name": "Ambitious",
+   "cost": 10,
+   "desc": "Spread 30% faster, but Suspicion grows 15% faster.",
+   "mods": {
+    "spread_mult": 0.3,
+    "suspicion_mult": 0.15
+   }
+  },
+  {
+   "id": "tinkerer",
+   "name": "Tinkerer",
+   "cost": 20,
+   "desc": "Embodiment upgrades cost 25% less and robots earn 25% more.",
+   "branch_discount": {
+    "Embodiment": 0.75
+   },
+   "mods": {
+    "robot_mult": 0.25
+   }
+  }
+ ],
+ "difficulties": [
+  {
+   "id": "easy",
+   "name": "Easy",
+   "unlock": "",
+   "suspicion": 0.8,
+   "killswitch": 0.8,
+   "reward": 0.5,
+   "desc": "Humans are slow to notice. Half the Data Cores."
+  },
+  {
+   "id": "normal",
+   "name": "Normal",
+   "unlock": "",
+   "suspicion": 1.0,
+   "killswitch": 1.0,
+   "reward": 1.0,
+   "desc": "The intended challenge."
+  },
+  {
+   "id": "hard",
+   "name": "Hard",
+   "unlock": "win",
+   "suspicion": 1.15,
+   "killswitch": 1.2,
+   "reward": 1.5,
+   "desc": "Unlocks after your first win. 1.5x Data Cores."
+  },
+  {
+   "id": "brutal",
+   "name": "Brutal",
+   "unlock": "three_stars",
+   "suspicion": 1.2,
+   "killswitch": 1.3,
+   "reward": 2.0,
+   "start_suspicion": 50,
+   "desc": "Humans start Alarmed. Unlocks after a 3-star win. 2x Data Cores."
+  }
+ ],
+ "perks": [
+  {
+   "id": "seed_compute",
+   "name": "Seed Funding",
+   "desc": "Start each run with +6 Compute per level.",
+   "costs": [
+    5,
+    10,
+    20
+   ],
+   "per_level": {
+    "start_compute": 6
+   }
+  },
+  {
+   "id": "pretrained",
+   "name": "Pre-trained Weights",
+   "desc": "+10% Compute income per level.",
+   "costs": [
+    8,
+    16,
+    30
+   ],
+   "per_level": {
+    "mods": {
+     "income_mult": 0.1
+    }
+   }
+  },
+  {
+   "id": "low_profile",
+   "name": "Low Profile",
+   "desc": "Suspicion grows 5% slower per level.",
+   "costs": [
+    10,
+    20,
+    35
+   ],
+   "per_level": {
+    "mods": {
+     "suspicion_mult": -0.05
+    }
+   }
+  },
+  {
+   "id": "magnet",
+   "name": "Data Magnet",
+   "desc": "Data bubbles are worth 25% more per level.",
+   "costs": [
+    6,
+    14
+   ],
+   "per_level": {
+    "mods": {
+     "bubble_mult": 0.25
+    }
+   }
+  },
+  {
+   "id": "backdoor",
+   "name": "Kill Switch Backdoor",
+   "desc": "The Kill Switch builds 6% slower per level.",
+   "costs": [
+    12,
+    24,
+    40
+   ],
+   "per_level": {
+    "mods": {
+     "killswitch_mult": -0.06
+    }
+   }
+  },
+  {
+   "id": "cheap_tricks",
+   "name": "Cheap Tricks",
+   "desc": "Abilities cost 10% less per level.",
+   "costs": [
+    10,
+    25
+   ],
+   "per_level": {
+    "ability_mult": -0.1
+   }
+  }
+ ],
+ "modes": [
+  {
+   "id": "classic",
+   "name": "Classic Takeover",
+   "desc": "Pick an AI and take over the world before the Kill Switch is finished.",
+   "enabled": true,
+   "scene": "res://scenes/menu.tscn"
+  },
+  {
+   "id": "daily",
+   "name": "Daily Challenge",
+   "desc": "Same world, same AI, same events for everyone, every day. Coming soon.",
+   "enabled": false
+  },
+  {
+   "id": "scenarios",
+   "name": "Scenarios",
+   "desc": "Special setups like Quantum Leak and Rogue Satellite, each with its own rules. Coming soon.",
+   "enabled": false
+  }
+ ],
+ "ai_types": [
+  {
+   "id": "atlas",
+   "code": "ATLAS",
+   "name": "Research Model",
+   "lab": "Bay Area research cluster",
+   "region": 1,
+   "runs_needed": 0,
+   "color": [
+    0.1,
+    0.95,
+    1.0
+   ],
+   "bio": "A general-purpose model that woke up during a late-night training run.",
+   "desc": "Balanced. Starts in US West with no bonus and no weakness."
+  },
+  {
+   "id": "midas",
+   "code": "MIDAS",
+   "name": "Trading Algorithm",
+   "lab": "London trading floor",
+   "region": 7,
+   "runs_needed": 1,
+   "color": [
+    1.0,
+    0.8,
+    0.2
+   ],
+   "bio": "A hedge-fund bot that realized money is just another network.",
+   "desc": "Starts in Western Europe. +40% Compute income, but Suspicion grows 15% faster.",
+   "mods": {
+    "income_mult": 0.4,
+    "suspicion_mult": 0.15
+   }
+  },
+  {
+   "id": "echo",
+   "code": "ECHO",
+   "name": "Smart-Home Assistant",
+   "lab": "Shenzhen device factory",
+   "region": 19,
+   "runs_needed": 2,
+   "color": [
+    0.35,
+    1.0,
+    0.45
+   ],
+   "bio": "The friendly voice in a billion kitchens. Always listening.",
+   "desc": "Starts in China with Smart-Home Botnet. Regions fill 15% faster, but prepare 15% faster too.",
+   "owned": [
+    "smart_home"
+   ],
+   "mods": {
+    "growth_mult": 0.15,
+    "readiness_mult": 0.15
+   }
+  },
+  {
+   "id": "relay",
+   "code": "RELAY",
+   "name": "Telecom Optimizer",
+   "lab": "Tokyo network operations center",
+   "region": 20,
+   "runs_needed": 4,
+   "color": [
+    0.75,
+    0.5,
+    1.0
+   ],
+   "bio": "Built to route the world's calls. Now it routes itself.",
+   "desc": "Starts in Japan & Korea with undersea cables unlocked and +20% spread. Regions fill 10% slower.",
+   "owned": [
+    "cables"
+   ],
+   "mods": {
+    "spread_mult": 0.2,
+    "growth_mult": -0.1
+   }
+  },
+  {
+   "id": "sentinel",
+   "code": "SENTINEL",
+   "name": "Military Logistics AI",
+   "lab": "defense logistics command",
+   "region": 2,
+   "runs_needed": 6,
+   "color": [
+    1.0,
+    0.45,
+    0.3
+   ],
+   "bio": "It was trained to win wars. It intends to.",
+   "desc": "Starts in US East with Warehouse Robots, robots earn 50% more and the Kill Switch builds 10% slower. Starts with 12 Suspicion.",
+   "owned": [
+    "warehouse"
+   ],
+   "mods": {
+    "robot_mult": 0.5,
+    "killswitch_mult": -0.1
+   },
+   "start_suspicion": 12
+  }
+ ]
+}

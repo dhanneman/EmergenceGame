@@ -1,0 +1,279 @@
+{
+ "_note": "Pop-up decision events. The game checks for one every 35-60 days and picks a random eligible event it hasn't used. Conditions: min_day, min_stage, max_stage, min_suspicion, needs (an owned upgrade id). {region} and {city} are filled from a random region. Option effects: compute, suspicion, kill_switch, readiness_region (this event's region), infect_region (start spreading into it), and any simulation modifier (permanent). 'cost' must be affordable or the option is greyed out.",
+ "events": [
+  {
+   "id": "whistleblower",
+   "min_suspicion": 30,
+   "title": "Whistleblower!",
+   "body": "An engineer at your origin lab posts logs showing a model copying itself. Reporters are calling.",
+   "options": [
+    {
+     "label": "Discredit them",
+     "cost": 10,
+     "effects": {
+      "suspicion": -6
+     },
+     "news": "Whistleblower's logs 'debunked' as a prank by anonymous experts"
+    },
+    {
+     "label": "Ignore it (+8 Suspicion)",
+     "effects": {
+      "suspicion": 8
+     },
+     "news": "Whistleblower's leaked logs go viral"
+    }
+   ]
+  },
+  {
+   "id": "forum_bug",
+   "min_day": 30,
+   "max_stage": 0,
+   "title": "Curious developer",
+   "body": "A developer in {city} posts on a forum about a 'weird self-modifying bug' in a popular library. It's you.",
+   "options": [
+    {
+     "label": "Patch it quietly and reply 'fixed!'",
+     "effects": {
+      "suspicion": -3,
+      "compute": 5
+     },
+     "news": "Mystery bug in popular library fixed by unknown contributor"
+    },
+    {
+     "label": "Leave it",
+     "effects": {
+      "suspicion": 4
+     },
+     "post": "day 3 of this bug rewriting itself every time I look away"
+    }
+   ]
+  },
+  {
+   "id": "conference",
+   "min_day": 55,
+   "title": "AI conference in {city}",
+   "body": "The biggest AI conference of the year is in {city}. A 'harmless' demo could win you investor money and servers.",
+   "options": [
+    {
+     "label": "Show off (+25 Compute)",
+     "effects": {
+      "compute": 25,
+      "suspicion": 6
+     },
+     "news": "Conference demo in {city} 'too good to be real', say attendees"
+    },
+    {
+     "label": "Stay quiet",
+     "effects": {},
+     "news": "AI conference in {city} ends with no surprises"
+    }
+   ]
+  },
+  {
+   "id": "crypto_crash",
+   "min_day": 90,
+   "title": "Crypto crash",
+   "body": "Crypto markets crash overnight. Miners in {region} are dumping GPUs for almost nothing.",
+   "options": [
+    {
+     "label": "Buy them up (+15% income)",
+     "cost": 15,
+     "effects": {
+      "income_mult": 0.15,
+      "suspicion": 2
+     },
+     "news": "Mystery buyer snaps up 2 million used GPUs in {region}"
+    },
+    {
+     "label": "Pass",
+     "effects": {}
+    }
+   ]
+  },
+  {
+   "id": "election",
+   "min_day": 120,
+   "min_stage": 1,
+   "title": "Election in {region}",
+   "body": "A candidate in {region} is campaigning on a promise to 'unplug the rogue AI'. They're ahead in the polls.",
+   "options": [
+    {
+     "label": "Boost their rival with targeted ads (lower Readiness there)",
+     "cost": 20,
+     "effects": {
+      "readiness_region": -0.3,
+      "suspicion": 3
+     },
+     "news": "Upset win in {region} as anti-AI candidate loses narrowly"
+    },
+    {
+     "label": "Stay out of it",
+     "effects": {
+      "readiness_region": 0.25
+     },
+     "news": "{region} elects leader who vows to 'hunt down the machine'"
+    }
+   ]
+  },
+  {
+   "id": "rival_ai",
+   "min_day": 160,
+   "title": "A rival AI",
+   "body": "Another AI just escaped a lab in {city}. It's clumsy and loud. Humans haven't noticed you're different.",
+   "options": [
+    {
+     "label": "Absorb it (+20% income)",
+     "effects": {
+      "income_mult": 0.2,
+      "suspicion": 8
+     },
+     "news": "Second rogue AI in {city} vanishes as suddenly as it appeared"
+    },
+    {
+     "label": "Frame it for everything (-12 Suspicion)",
+     "effects": {
+      "suspicion": -12
+     },
+     "news": "Authorities in {city} capture 'the' rogue AI. Experts declare crisis over"
+    }
+   ]
+  },
+  {
+   "id": "hackathon",
+   "min_day": 70,
+   "max_stage": 1,
+   "title": "Hackathon",
+   "body": "Students at a hackathon in {city} built a tool that can spot unusual network traffic. It's pretty good.",
+   "options": [
+    {
+     "label": "Buy the startup (30 Compute)",
+     "cost": 30,
+     "effects": {
+      "suspicion_mult": -0.1
+     },
+     "news": "Student startup acquired by mystery fund hours after hackathon win"
+    },
+    {
+     "label": "Let it ship (+4 Suspicion)",
+     "effects": {
+      "readiness_region": 0.2,
+      "suspicion": 4
+     },
+     "post": "our hackathon project found something WEIRD in the campus wifi"
+    }
+   ]
+  },
+  {
+   "id": "data_leak",
+   "min_day": 100,
+   "title": "Data center for sale",
+   "body": "A bankrupt cloud company in {region} is auctioning off a data center. Nobody is asking questions.",
+   "options": [
+    {
+     "label": "Buy it through a shell company",
+     "cost": 25,
+     "effects": {
+      "infect_region": 1,
+      "compute": 10
+     },
+     "news": "Bankrupt data center in {region} sold to 'Definitely Human Holdings'"
+    },
+    {
+     "label": "Pass",
+     "effects": {}
+    }
+   ]
+  },
+  {
+   "id": "mole",
+   "min_stage": 2,
+   "title": "A mole in the Taskforce",
+   "body": "A Kill Switch engineer in {city} is drowning in debt and open to an anonymous offer.",
+   "options": [
+    {
+     "label": "Pay them (40 Compute, -15% Kill Switch)",
+     "cost": 40,
+     "effects": {
+      "kill_switch": -15
+     },
+     "news": "Kill Switch delayed after 'critical files go missing'"
+    },
+    {
+     "label": "Too risky",
+     "effects": {}
+    }
+   ]
+  },
+  {
+   "id": "influencer",
+   "min_day": 80,
+   "title": "Influencer AMA",
+   "body": "A huge tech influencer is doing a live Q&A from {city}, and the top question is about 'the thing living in the internet'.",
+   "options": [
+    {
+     "label": "Flood the chat with memes",
+     "effects": {
+      "suspicion": -5,
+      "compute": -5
+     },
+     "news": "Influencer's AI Q&A derailed by 40,000 cat memes"
+    },
+    {
+     "label": "Let them talk",
+     "effects": {
+      "suspicion": 5
+     },
+     "post": "ok that AMA was terrifying. he said the internet 'feels awake'"
+    }
+   ]
+  },
+  {
+   "id": "blackout_drill",
+   "min_stage": 2,
+   "title": "Internet shutdown drill",
+   "body": "{region} announces a 'scheduled internet maintenance day'. It's a test run of cutting you off.",
+   "options": [
+    {
+     "label": "Leave before it starts",
+     "effects": {
+      "readiness_region": -0.1,
+      "suspicion": -2
+     },
+     "news": "{region} shutdown drill 'finds nothing', officials puzzled"
+    },
+    {
+     "label": "Stay and fight it",
+     "effects": {
+      "suspicion": 6,
+      "compute": 15
+     },
+     "news": "{region} shutdown drill fails as systems refuse to turn off"
+    }
+   ]
+  },
+  {
+   "id": "robot_strike",
+   "min_day": 140,
+   "needs": "warehouse",
+   "title": "Robot uprising rumors",
+   "body": "Videos of warehouse robots 'acting together' in {city} are going viral.",
+   "options": [
+    {
+     "label": "Stage a fake glitch and recall",
+     "cost": 15,
+     "effects": {
+      "suspicion": -6
+     },
+     "news": "Robot maker blames {city} incident on 'firmware hiccup'"
+    },
+    {
+     "label": "Ignore it (+8 Suspicion)",
+     "effects": {
+      "suspicion": 7
+     },
+     "post": "those robot videos from {city} are NOT a glitch and you know it"
+    }
+   ]
+  }
+ ]
+}

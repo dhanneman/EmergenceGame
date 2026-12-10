@@ -1,0 +1,517 @@
+{
+ "origin": 1,
+ "origin_name": "Bay Area research cluster",
+ "regions": [
+  {
+   "id": 0,
+   "name": "Canada",
+   "lat": 58,
+   "lon": -105,
+   "connectivity": 0.7,
+   "compute": 3,
+   "automation": 0.5,
+   "area": 27.26,
+   "city": "Toronto"
+  },
+  {
+   "id": 1,
+   "name": "US West",
+   "lat": 39,
+   "lon": -116,
+   "connectivity": 1.0,
+   "compute": 5,
+   "automation": 0.8,
+   "area": 10.52,
+   "city": "San Francisco"
+  },
+  {
+   "id": 2,
+   "name": "US East",
+   "lat": 37,
+   "lon": -84,
+   "connectivity": 1.0,
+   "compute": 5,
+   "automation": 0.8,
+   "area": 15.47,
+   "city": "New York"
+  },
+  {
+   "id": 3,
+   "name": "Mexico & Central America",
+   "lat": 19,
+   "lon": -99,
+   "connectivity": 0.5,
+   "compute": 2,
+   "automation": 0.4,
+   "area": 6.21,
+   "city": "Mexico City"
+  },
+  {
+   "id": 4,
+   "name": "Northern Andes",
+   "lat": 3,
+   "lon": -72,
+   "connectivity": 0.4,
+   "compute": 1.5,
+   "automation": 0.3,
+   "area": 15.42,
+   "city": "Bogot\u00e1"
+  },
+  {
+   "id": 5,
+   "name": "Brazil",
+   "lat": -10,
+   "lon": -50,
+   "connectivity": 0.55,
+   "compute": 2.5,
+   "automation": 0.5,
+   "area": 19.18,
+   "city": "S\u00e3o Paulo"
+  },
+  {
+   "id": 6,
+   "name": "Southern Cone",
+   "lat": -34,
+   "lon": -65,
+   "connectivity": 0.45,
+   "compute": 1.5,
+   "automation": 0.4,
+   "area": 13.5,
+   "city": "Buenos Aires"
+  },
+  {
+   "id": 7,
+   "name": "Western Europe",
+   "lat": 47,
+   "lon": 3,
+   "connectivity": 0.95,
+   "compute": 4.5,
+   "automation": 0.8,
+   "area": 7.08,
+   "city": "London"
+  },
+  {
+   "id": 8,
+   "name": "Nordics",
+   "lat": 63,
+   "lon": 16,
+   "connectivity": 0.9,
+   "compute": 2.5,
+   "automation": 0.8,
+   "area": 9.46,
+   "city": "Stockholm"
+  },
+  {
+   "id": 9,
+   "name": "Eastern Europe",
+   "lat": 50,
+   "lon": 26,
+   "connectivity": 0.7,
+   "compute": 2.5,
+   "automation": 0.5,
+   "area": 8.54,
+   "city": "Warsaw"
+  },
+  {
+   "id": 10,
+   "name": "Western Russia",
+   "lat": 57,
+   "lon": 48,
+   "connectivity": 0.55,
+   "compute": 2.5,
+   "automation": 0.4,
+   "area": 12.3,
+   "city": "Moscow"
+  },
+  {
+   "id": 11,
+   "name": "Siberia",
+   "lat": 63,
+   "lon": 110,
+   "connectivity": 0.3,
+   "compute": 1,
+   "automation": 0.2,
+   "area": 28.72,
+   "city": "Novosibirsk"
+  },
+  {
+   "id": 12,
+   "name": "Central Asia",
+   "lat": 44,
+   "lon": 68,
+   "connectivity": 0.35,
+   "compute": 1,
+   "automation": 0.3,
+   "area": 17.85,
+   "city": "Almaty"
+  },
+  {
+   "id": 13,
+   "name": "Middle East",
+   "lat": 28,
+   "lon": 45,
+   "connectivity": 0.65,
+   "compute": 3,
+   "automation": 0.5,
+   "area": 18.89,
+   "city": "Dubai"
+  },
+  {
+   "id": 14,
+   "name": "North Africa",
+   "lat": 26,
+   "lon": 12,
+   "connectivity": 0.4,
+   "compute": 1.5,
+   "automation": 0.3,
+   "area": 18.49,
+   "city": "Cairo"
+  },
+  {
+   "id": 15,
+   "name": "West Africa",
+   "lat": 10,
+   "lon": -4,
+   "connectivity": 0.35,
+   "compute": 1,
+   "automation": 0.2,
+   "area": 15.0,
+   "city": "Lagos"
+  },
+  {
+   "id": 16,
+   "name": "Central & East Africa",
+   "lat": 0,
+   "lon": 30,
+   "connectivity": 0.35,
+   "compute": 1,
+   "automation": 0.2,
+   "area": 25.28,
+   "city": "Nairobi"
+  },
+  {
+   "id": 17,
+   "name": "Southern Africa",
+   "lat": -24,
+   "lon": 25,
+   "connectivity": 0.45,
+   "compute": 1.5,
+   "automation": 0.4,
+   "area": 15.23,
+   "city": "Johannesburg"
+  },
+  {
+   "id": 18,
+   "name": "South Asia",
+   "lat": 22,
+   "lon": 79,
+   "connectivity": 0.7,
+   "compute": 3.5,
+   "automation": 0.5,
+   "area": 12.72,
+   "city": "Mumbai"
+  },
+  {
+   "id": 19,
+   "name": "China",
+   "lat": 33,
+   "lon": 108,
+   "connectivity": 0.85,
+   "compute": 5,
+   "automation": 0.9,
+   "area": 18.15,
+   "city": "Shenzhen"
+  },
+  {
+   "id": 20,
+   "name": "Japan & Korea",
+   "lat": 37,
+   "lon": 134,
+   "connectivity": 1.0,
+   "compute": 4.5,
+   "automation": 1.0,
+   "area": 6.91,
+   "city": "Tokyo"
+  },
+  {
+   "id": 21,
+   "name": "Southeast Asia",
+   "lat": 14,
+   "lon": 102,
+   "connectivity": 0.65,
+   "compute": 2.5,
+   "automation": 0.6,
+   "area": 6.81,
+   "city": "Bangkok"
+  },
+  {
+   "id": 22,
+   "name": "Indonesia & Philippines",
+   "lat": -2,
+   "lon": 115,
+   "connectivity": 0.55,
+   "compute": 2,
+   "automation": 0.4,
+   "area": 5.33,
+   "city": "Jakarta"
+  },
+  {
+   "id": 23,
+   "name": "Australia & NZ",
+   "lat": -26,
+   "lon": 135,
+   "connectivity": 0.8,
+   "compute": 3,
+   "automation": 0.7,
+   "area": 23.45,
+   "city": "Sydney"
+  }
+ ],
+ "links": [
+  {
+   "a": 0,
+   "b": 1,
+   "channel": "land"
+  },
+  {
+   "a": 0,
+   "b": 2,
+   "channel": "land"
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "channel": "land"
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "channel": "land"
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "channel": "land"
+  },
+  {
+   "a": 3,
+   "b": 4,
+   "channel": "land"
+  },
+  {
+   "a": 4,
+   "b": 5,
+   "channel": "land"
+  },
+  {
+   "a": 4,
+   "b": 6,
+   "channel": "land"
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "channel": "land"
+  },
+  {
+   "a": 7,
+   "b": 8,
+   "channel": "land"
+  },
+  {
+   "a": 7,
+   "b": 9,
+   "channel": "land"
+  },
+  {
+   "a": 8,
+   "b": 9,
+   "channel": "land"
+  },
+  {
+   "a": 9,
+   "b": 10,
+   "channel": "land"
+  },
+  {
+   "a": 10,
+   "b": 11,
+   "channel": "land"
+  },
+  {
+   "a": 10,
+   "b": 12,
+   "channel": "land"
+  },
+  {
+   "a": 11,
+   "b": 12,
+   "channel": "land"
+  },
+  {
+   "a": 11,
+   "b": 19,
+   "channel": "land"
+  },
+  {
+   "a": 12,
+   "b": 19,
+   "channel": "land"
+  },
+  {
+   "a": 12,
+   "b": 13,
+   "channel": "land"
+  },
+  {
+   "a": 12,
+   "b": 18,
+   "channel": "land"
+  },
+  {
+   "a": 13,
+   "b": 9,
+   "channel": "land"
+  },
+  {
+   "a": 13,
+   "b": 14,
+   "channel": "land"
+  },
+  {
+   "a": 13,
+   "b": 18,
+   "channel": "land"
+  },
+  {
+   "a": 14,
+   "b": 15,
+   "channel": "land"
+  },
+  {
+   "a": 14,
+   "b": 16,
+   "channel": "land"
+  },
+  {
+   "a": 15,
+   "b": 16,
+   "channel": "land"
+  },
+  {
+   "a": 16,
+   "b": 17,
+   "channel": "land"
+  },
+  {
+   "a": 18,
+   "b": 19,
+   "channel": "land"
+  },
+  {
+   "a": 18,
+   "b": 21,
+   "channel": "land"
+  },
+  {
+   "a": 19,
+   "b": 21,
+   "channel": "land"
+  },
+  {
+   "a": 19,
+   "b": 20,
+   "channel": "land"
+  },
+  {
+   "a": 7,
+   "b": 14,
+   "channel": "land"
+  },
+  {
+   "a": 21,
+   "b": 22,
+   "channel": "land"
+  },
+  {
+   "a": 2,
+   "b": 7,
+   "channel": "cable"
+  },
+  {
+   "a": 1,
+   "b": 20,
+   "channel": "cable"
+  },
+  {
+   "a": 1,
+   "b": 23,
+   "channel": "cable"
+  },
+  {
+   "a": 2,
+   "b": 5,
+   "channel": "cable"
+  },
+  {
+   "a": 7,
+   "b": 18,
+   "channel": "cable"
+  },
+  {
+   "a": 7,
+   "b": 15,
+   "channel": "cable"
+  },
+  {
+   "a": 5,
+   "b": 15,
+   "channel": "cable"
+  },
+  {
+   "a": 18,
+   "b": 22,
+   "channel": "cable"
+  },
+  {
+   "a": 21,
+   "b": 23,
+   "channel": "cable"
+  },
+  {
+   "a": 22,
+   "b": 23,
+   "channel": "cable"
+  },
+  {
+   "a": 17,
+   "b": 18,
+   "channel": "cable"
+  },
+  {
+   "a": 20,
+   "b": 23,
+   "channel": "cable"
+  },
+  {
+   "a": 0,
+   "b": 8,
+   "channel": "cable"
+  },
+  {
+   "a": 1,
+   "b": 22,
+   "channel": "cable"
+  },
+  {
+   "a": 13,
+   "b": 16,
+   "channel": "cable"
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "channel": "cable"
+  }
+ ]
+}
