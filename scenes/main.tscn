@@ -1,0 +1,536 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/globe.gd" id="2_globe"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="3_hud"]
+[ext_resource type="Shader" path="res://shaders/globe.gdshader" id="4_globe_shader"]
+[ext_resource type="Shader" path="res://shaders/atmosphere.gdshader" id="5_atmo_shader"]
+[ext_resource type="Shader" path="res://shaders/stars.gdshader" id="6_stars_shader"]
+[ext_resource type="Texture2D" path="res://assets/region_map.png" id="7_region_map"]
+[ext_resource type="Texture2D" path="res://assets/lights.png" id="8_lights"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.01, 0.02, 0.05, 1)
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.0
+glow_hdr_threshold = 0.8
+
+[sub_resource type="SphereMesh" id="EarthMesh"]
+radius = 1.0
+height = 2.0
+radial_segments = 128
+rings = 64
+
+[sub_resource type="ShaderMaterial" id="EarthMat"]
+shader = ExtResource("4_globe_shader")
+shader_parameter/region_map = ExtResource("7_region_map")
+shader_parameter/lights_map = ExtResource("8_lights")
+shader_parameter/sun_dir = Vector3(0.85, 0.35, -0.25)
+shader_parameter/selected_region = -1
+shader_parameter/ai_color = Color(0.1, 0.95, 1, 1)
+shader_parameter/escalation = 0.0
+
+[sub_resource type="SphereMesh" id="AtmoMesh"]
+radius = 1.12
+height = 2.24
+radial_segments = 64
+rings = 32
+
+[sub_resource type="ShaderMaterial" id="AtmoMat"]
+shader = ExtResource("5_atmo_shader")
+
+[sub_resource type="SphereMesh" id="StarMesh"]
+radius = 60.0
+height = 120.0
+radial_segments = 32
+rings = 16
+
+[sub_resource type="ShaderMaterial" id="StarMat"]
+shader = ExtResource("6_stars_shader")
+
+[sub_resource type="StandardMaterial3D" id="ArcMat"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+no_depth_test = false
+
+[node name="Main" type="Node"]
+script = ExtResource("1_game")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
+environment = SubResource("Env")
+
+[node name="Camera3D" type="Camera3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 3.4)
+keep_aspect = 0
+fov = 42.0
+near = 0.1
+far = 200.0
+
+[node name="Stars" type="MeshInstance3D" parent="World"]
+mesh = SubResource("StarMesh")
+surface_material_override/0 = SubResource("StarMat")
+
+[node name="Globe" type="Node3D" parent="World" node_paths=PackedStringArray("camera")]
+script = ExtResource("2_globe")
+camera = NodePath("../Camera3D")
+
+[node name="Earth" type="MeshInstance3D" parent="World/Globe"]
+mesh = SubResource("EarthMesh")
+surface_material_override/0 = SubResource("EarthMat")
+
+[node name="Atmosphere" type="MeshInstance3D" parent="World/Globe"]
+mesh = SubResource("AtmoMesh")
+surface_material_override/0 = SubResource("AtmoMat")
+
+[node name="Arcs" type="MeshInstance3D" parent="World/Globe"]
+material_override = SubResource("ArcMat")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_hud")
+
+[node name="BubbleLayer" type="Control" parent="HUD/Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="TopBar" type="PanelContainer" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 200.0
+grow_horizontal = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Root/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Row1" type="HBoxContainer" parent="HUD/Root/TopBar/VBox"]
+layout_mode = 2
+
+[node name="ComputeLabel" type="Label" parent="HUD/Root/TopBar/VBox/Row1"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 34
+text = "0 COMPUTE"
+
+[node name="PauseBtn" type="Button" parent="HUD/Root/TopBar/VBox/Row1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 56)
+layout_mode = 2
+toggle_mode = true
+text = "II"
+
+[node name="Speed1Btn" type="Button" parent="HUD/Root/TopBar/VBox/Row1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 56)
+layout_mode = 2
+toggle_mode = true
+text = "1x"
+
+[node name="Speed2Btn" type="Button" parent="HUD/Root/TopBar/VBox/Row1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 56)
+layout_mode = 2
+toggle_mode = true
+text = "2x"
+
+[node name="Speed3Btn" type="Button" parent="HUD/Root/TopBar/VBox/Row1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 56)
+layout_mode = 2
+toggle_mode = true
+text = "3x"
+
+[node name="Row2" type="HBoxContainer" parent="HUD/Root/TopBar/VBox"]
+layout_mode = 2
+
+[node name="DayLabel" type="Label" parent="HUD/Root/TopBar/VBox/Row2"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "DAY 0"
+
+[node name="ControlLabel" type="Label" parent="HUD/Root/TopBar/VBox/Row2"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "WORLD 0%"
+horizontal_alignment = 1
+
+[node name="IncomeLabel" type="Label" parent="HUD/Root/TopBar/VBox/Row2"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "+0/day"
+horizontal_alignment = 2
+
+[node name="SuspRow" type="HBoxContainer" parent="HUD/Root/TopBar/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SuspTitle" type="Label" parent="HUD/Root/TopBar/VBox/SuspRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "SUSPICION"
+
+[node name="SuspBar" type="ProgressBar" parent="HUD/Root/TopBar/VBox/SuspRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+show_percentage = false
+
+[node name="StageLabel" type="Label" parent="HUD/Root/TopBar/VBox/SuspRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "UNAWARE"
+horizontal_alignment = 2
+
+[node name="KillRow" type="HBoxContainer" parent="HUD/Root/TopBar/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="KillTitle" type="Label" parent="HUD/Root/TopBar/VBox/KillRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "KILL SWITCH"
+
+[node name="KillBar" type="ProgressBar" parent="HUD/Root/TopBar/VBox/KillRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+show_percentage = false
+
+[node name="KillPct" type="Label" parent="HUD/Root/TopBar/VBox/KillRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "0%"
+horizontal_alignment = 2
+
+[node name="SocialBubble" type="PanelContainer" parent="HUD/Root"]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 20.0
+offset_top = 262.0
+offset_right = 470.0
+offset_bottom = 380.0
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Root/SocialBubble"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PostUser" type="Label" parent="HUD/Root/SocialBubble/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "@user"
+
+[node name="PostText" type="Label" parent="HUD/Root/SocialBubble/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "post"
+autowrap_mode = 3
+
+[node name="PostMood" type="Label" parent="HUD/Root/SocialBubble/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.78, 1)
+theme_override_font_sizes/font_size = 16
+text = "Public mood: Unaware"
+
+[node name="RegionCard" type="PanelContainer" parent="HUD/Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -400.0
+offset_right = -14.0
+offset_bottom = -232.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Root/RegionCard"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RegionName" type="Label" parent="HUD/Root/RegionCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "Region"
+
+[node name="RegionStats" type="Label" parent="HUD/Root/RegionCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "stats"
+autowrap_mode = 3
+
+[node name="BottomBar" type="VBoxContainer" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -214.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="ButtonsRow" type="HBoxContainer" parent="HUD/Root/BottomBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="UpgradesBtn" type="Button" parent="HUD/Root/BottomBar/ButtonsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.4
+theme_override_font_sizes/font_size = 30
+text = "UPGRADES"
+
+[node name="ScapegoatBtn" type="Button" parent="HUD/Root/BottomBar/ButtonsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "SCAPEGOAT"
+
+[node name="SabotageBtn" type="Button" parent="HUD/Root/BottomBar/ButtonsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "SABOTAGE"
+
+[node name="TickerPanel" type="PanelContainer" parent="HUD/Root/BottomBar"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TickerClip" type="Control" parent="HUD/Root/BottomBar/TickerPanel"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TickerLabel" type="Label" parent="HUD/Root/BottomBar/TickerPanel/TickerClip"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 400.0
+offset_bottom = 30.0
+theme_override_font_sizes/font_size = 22
+text = "BREAKING"
+
+[node name="UpgradePanel" type="Control" parent="HUD/Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="UpgradeDim" type="ColorRect" parent="HUD/Root/UpgradePanel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0.02, 0.05, 0.5)
+
+[node name="Sheet" type="PanelContainer" parent="HUD/Root/UpgradePanel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.3
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Root/UpgradePanel/Sheet"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="HUD/Root/UpgradePanel/Sheet/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="HUD/Root/UpgradePanel/Sheet/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.1, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "UPGRADE TREE"
+
+[node name="SheetCompute" type="Label" parent="HUD/Root/UpgradePanel/Sheet/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "0 COMPUTE"
+
+[node name="CloseUpgradesBtn" type="Button" parent="HUD/Root/UpgradePanel/Sheet/VBox/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 56)
+layout_mode = 2
+text = "CLOSE"
+
+[node name="Hint" type="Label" parent="HUD/Root/UpgradePanel/Sheet/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.78, 1)
+theme_override_font_sizes/font_size = 17
+text = "The world keeps running while you shop. Tap an upgrade, then Buy."
+autowrap_mode = 3
+
+[node name="TreeGrid" type="GridContainer" parent="HUD/Root/UpgradePanel/Sheet/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 4
+
+[node name="Detail" type="PanelContainer" parent="HUD/Root/UpgradePanel/Sheet/VBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Root/UpgradePanel/Sheet/VBox/Detail"]
+layout_mode = 2
+
+[node name="DetailName" type="Label" parent="HUD/Root/UpgradePanel/Sheet/VBox/Detail/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "Upgrade"
+
+[node name="DetailDesc" type="Label" parent="HUD/Root/UpgradePanel/Sheet/VBox/Detail/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Description"
+autowrap_mode = 3
+
+[node name="DetailInfo" type="Label" parent="HUD/Root/UpgradePanel/Sheet/VBox/Detail/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Cost"
+
+[node name="BuyBtn" type="Button" parent="HUD/Root/UpgradePanel/Sheet/VBox/Detail/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "BUY"
+
+[node name="AlertOverlay" type="Control" parent="HUD/Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="AlertDim" type="ColorRect" parent="HUD/Root/AlertOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0.01, 0.03, 0.72)
+
+[node name="Center" type="CenterContainer" parent="HUD/Root/AlertOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="AlertCard" type="PanelContainer" parent="HUD/Root/AlertOverlay/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Root/AlertOverlay/Center/AlertCard"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AlertTag" type="Label" parent="HUD/Root/AlertOverlay/Center/AlertCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "ALERT"
+
+[node name="AlertTitle" type="Label" parent="HUD/Root/AlertOverlay/Center/AlertCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Title"
+autowrap_mode = 3
+
+[node name="AlertBody" type="Label" parent="HUD/Root/AlertOverlay/Center/AlertCard/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(580, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "Body"
+autowrap_mode = 3
+
+[node name="AlertButtons" type="VBoxContainer" parent="HUD/Root/AlertOverlay/Center/AlertCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10

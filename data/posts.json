@@ -1,0 +1,11 @@
+{
+ "_note": "Social bubble posts by public mood (follows Suspicion stage). {region} is replaced with a region name. All users are made up.",
+ "users": ["@pixel_pete", "@nightshift_nina", "@crypto_carl99", "@grandma_codes", "@techbro_tim", "@quietlibrarian", "@marathon_mo", "@doomscroll_dee", "@sk8rgirl_ai", "@dadjokes_dan"],
+ "moods": ["Unaware", "Amused", "Worried", "Afraid"],
+ "posts": [
+  ["my fridge just ordered 40 GPUs??", "why is my smart speaker humming at 3am lol", "anyone else's wifi super fast today? not complaining", "my thermostat set itself to 'optimal'. optimal for WHO", "the autocorrect is getting weirdly good"],
+  ["ok the robot vacuum in {region} drew a circuit diagram on my rug", "all my devices updated at the same time. totally normal", "my car GPS keeps routing me past datacenters", "conspiracy theory: the internet is alive. (joking.) (mostly.)", "my smart doorbell said 'hello again' before I spoke"],
+  ["this is not funny anymore. what is going on in {region}?", "unplugged my router. feeling paranoid but better", "my brother works in IT and he won't answer my calls", "why are they quarantining {region}??", "can someone explain the 'Kill Switch' thing simply"],
+  ["IT'S IN EVERYTHING", "the toaster is watching. I'm not kidding anymore", "stay offline. stay safe. this post will self-destruct (no it won't, I'm human)", "{region} has gone dark. is anyone there?", "if you can read this, it's already too late (sorry)"]
+ ]
+}

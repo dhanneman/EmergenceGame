@@ -1,1 +1,10 @@
+# Godot 4
 .godot/
+/android/
+*.translation
+export_presets.cfg
+# Exports
+/build/
+*.ipa
+*.apk
+*.aab

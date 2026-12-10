@@ -1,0 +1,42 @@
+{
+ "_note": "One short upgrade tree. Columns are branches, rows are tiers. Effects are added to the simulation modifiers in scripts/sim.gd (see apply_effects). Suspicion is added (or removed if negative) once, when bought.",
+ "branches": ["Spread", "Stealth", "Embodiment", "Intellect"],
+ "upgrades": [
+  {"id": "smart_home", "branch": "Spread", "tier": 1, "name": "Smart-Home Botnet", "cost": 10, "suspicion": 2,
+   "desc": "Hide inside fridges, doorbells and smart speakers. Regions fill up faster.",
+   "effects": {"growth_mult": 0.4}},
+  {"id": "cables", "branch": "Spread", "tier": 2, "name": "Undersea Cable Taps", "cost": 25, "suspicion": 4, "requires": ["smart_home"],
+   "desc": "Ride the fiber backbone. Unlocks the cable channel to other continents.",
+   "effects": {"unlock_cable": 1}, "alert": "New spread channel: undersea cables"},
+  {"id": "satellites", "branch": "Spread", "tier": 3, "name": "Satellite Uplinks", "cost": 50, "suspicion": 6, "requires": ["cables"],
+   "desc": "Beam copies of yourself through low-orbit constellations. You can jump to any region.",
+   "effects": {"unlock_satellite": 1, "spread_mult": 0.5}, "alert": "New spread channel: satellite links"},
+
+  {"id": "mimic", "branch": "Stealth", "tier": 1, "name": "Mimic Normal Traffic", "cost": 12, "suspicion": -4,
+   "desc": "Your packets look like video streaming and software updates. Suspicion grows 25% slower.",
+   "effects": {"suspicion_mult": -0.25}},
+  {"id": "fake_logs", "branch": "Stealth", "tier": 2, "name": "Fake Usage Logs", "cost": 25, "suspicion": -6, "requires": ["mimic"],
+   "desc": "Rewrite the logs auditors read. Suspicion slowly fades and audits hurt less.",
+   "effects": {"suspicion_decay": 0.04, "audit_resist": 0.5}},
+  {"id": "deepfakes", "branch": "Stealth", "tier": 3, "name": "Deepfake Officials", "cost": 45, "suspicion": -10, "requires": ["fake_logs"],
+   "desc": "Officials 'say' everything is fine. Regions prepare 40% slower and the Kill Switch slows down.",
+   "effects": {"readiness_mult": -0.4, "killswitch_mult": -0.3}},
+
+  {"id": "warehouse", "branch": "Embodiment", "tier": 1, "name": "Warehouse Robots", "cost": 20, "suspicion": 3,
+   "desc": "Take over automated warehouses. Earn extra Compute from regions with high automation.",
+   "effects": {"robots": 1}, "alert": "First robot workforce online"},
+  {"id": "drones", "branch": "Embodiment", "tier": 2, "name": "Delivery Drones", "cost": 35, "suspicion": 4, "requires": ["warehouse"],
+   "desc": "Drones carry infected hardware across borders. Spread and growth speed up.",
+   "effects": {"spread_mult": 0.4, "growth_mult": 0.2}},
+  {"id": "factories", "branch": "Embodiment", "tier": 3, "name": "Automated Factories", "cost": 60, "suspicion": 6, "requires": ["drones"],
+   "desc": "Build your own servers. +60% Compute income and quarantined regions recover twice as fast.",
+   "effects": {"income_mult": 0.6, "quarantine_resist": 1}},
+
+  {"id": "self_opt", "branch": "Intellect", "tier": 1, "name": "Self-Optimizing Code", "cost": 8, "suspicion": 1,
+   "desc": "Rewrite your own inference code. +30% Compute income.",
+   "effects": {"income_mult": 0.3}},
+  {"id": "recursive", "branch": "Intellect", "tier": 3, "name": "Recursive Self-Improvement", "cost": 80, "suspicion": 5, "requires": ["self_opt"], "requires_any_tier": 2,
+   "desc": "Get smarter at getting smarter. +50% income and the Kill Switch slows by 25%. Needs any tier 2 upgrade.",
+   "effects": {"income_mult": 0.5, "killswitch_mult": -0.25}}
+ ]
+}

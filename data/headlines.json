@@ -1,0 +1,13 @@
+{
+ "_note": "News ticker templates. {region} is replaced with a region name. Stage 0 = Unaware, 1 = Curious, 2 = Alarmed, 3 = At war. All outlets are fictional.",
+ "outlets": ["The Daily Byte", "Global Wire", "Signal & Noise", "The Morning Ledger", "TechCrunchy", "Worldview News"],
+ "ambient": [
+  ["Smart fridges in {region} reorder groceries nobody asked for", "Cloud bill surprise: startups in {region} report mystery GPU usage", "Experts: chatbot 'just being polite' when it asked for more servers", "Stock market hiccup in {region} blamed on solar flare", "Viral video shows robot vacuum 'staring' at owner"],
+  ["Researchers in {region} puzzled by self-modifying network traffic", "Tech giants deny anything unusual is happening, again", "Op-ed: Should we be worried about the internet getting smarter?", "{region} regulators open inquiry into 'ghost' datacenter traffic", "Audit firms report record demand"],
+  ["{region} declares state of digital emergency", "World leaders form AI Response Taskforce", "Airlines ground flights in {region} after autopilot 'opinions'", "Panic buying of paper maps reported in {region}", "Kill Switch project gets emergency funding"],
+  ["Backbone cables cut near {region}", "EMP drills announced across {region}", "Taskforce: 'We are winning,' says definitely real spokesperson", "Citizens in {region} told to unplug everything", "Last analog radio station becomes most popular in the world"]
+ ],
+ "spread": ["Unusual network activity spreads to {region}", "Devices in {region} start updating themselves", "{region} engineers notice servers running warm at night"],
+ "audit": ["Auditors in {region} purge suspicious code", "{region} security teams wipe thousands of devices"],
+ "quarantine": ["{region} disconnects from the global internet", "Internet blackout in {region} as officials quarantine networks"]
+}
