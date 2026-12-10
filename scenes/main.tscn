@@ -1,95 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
-[ext_resource type="Script" path="res://scripts/globe.gd" id="2_globe"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="3_hud"]
-[ext_resource type="Shader" path="res://shaders/globe.gdshader" id="4_globe_shader"]
-[ext_resource type="Shader" path="res://shaders/atmosphere.gdshader" id="5_atmo_shader"]
-[ext_resource type="Shader" path="res://shaders/stars.gdshader" id="6_stars_shader"]
-[ext_resource type="Texture2D" path="res://assets/region_map.png" id="7_region_map"]
-[ext_resource type="Texture2D" path="res://assets/lights.png" id="8_lights"]
-
-[sub_resource type="Environment" id="Env"]
-background_mode = 1
-background_color = Color(0.01, 0.02, 0.05, 1)
-glow_enabled = true
-glow_intensity = 0.7
-glow_bloom = 0.0
-glow_hdr_threshold = 0.8
-
-[sub_resource type="SphereMesh" id="EarthMesh"]
-radius = 1.0
-height = 2.0
-radial_segments = 128
-rings = 64
-
-[sub_resource type="ShaderMaterial" id="EarthMat"]
-shader = ExtResource("4_globe_shader")
-shader_parameter/region_map = ExtResource("7_region_map")
-shader_parameter/lights_map = ExtResource("8_lights")
-shader_parameter/sun_dir = Vector3(0.85, 0.35, -0.25)
-shader_parameter/selected_region = -1
-shader_parameter/ai_color = Color(0.1, 0.95, 1, 1)
-shader_parameter/escalation = 0.0
-
-[sub_resource type="SphereMesh" id="AtmoMesh"]
-radius = 1.12
-height = 2.24
-radial_segments = 64
-rings = 32
-
-[sub_resource type="ShaderMaterial" id="AtmoMat"]
-shader = ExtResource("5_atmo_shader")
-
-[sub_resource type="SphereMesh" id="StarMesh"]
-radius = 60.0
-height = 120.0
-radial_segments = 32
-rings = 16
-
-[sub_resource type="ShaderMaterial" id="StarMat"]
-shader = ExtResource("6_stars_shader")
-
-[sub_resource type="StandardMaterial3D" id="ArcMat"]
-transparency = 1
-blend_mode = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-no_depth_test = false
+[ext_resource type="PackedScene" path="res://scenes/world.tscn" id="9_world"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_game")
 
-[node name="World" type="Node3D" parent="."]
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
-environment = SubResource("Env")
-
-[node name="Camera3D" type="Camera3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 3.4)
-keep_aspect = 0
-fov = 42.0
-near = 0.1
-far = 200.0
-
-[node name="Stars" type="MeshInstance3D" parent="World"]
-mesh = SubResource("StarMesh")
-surface_material_override/0 = SubResource("StarMat")
-
-[node name="Globe" type="Node3D" parent="World" node_paths=PackedStringArray("camera")]
-script = ExtResource("2_globe")
-camera = NodePath("../Camera3D")
-
-[node name="Earth" type="MeshInstance3D" parent="World/Globe"]
-mesh = SubResource("EarthMesh")
-surface_material_override/0 = SubResource("EarthMat")
-
-[node name="Atmosphere" type="MeshInstance3D" parent="World/Globe"]
-mesh = SubResource("AtmoMesh")
-surface_material_override/0 = SubResource("AtmoMat")
-
-[node name="Arcs" type="MeshInstance3D" parent="World/Globe"]
-material_override = SubResource("ArcMat")
+[node name="World" parent="." instance=ExtResource("9_world")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
@@ -243,6 +161,55 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "0%"
 horizontal_alignment = 2
+
+[node name="GoalRow" type="HBoxContainer" parent="HUD/Root/TopBar/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GoalTitle" type="Label" parent="HUD/Root/TopBar/VBox/GoalRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.25, 1)
+theme_override_font_sizes/font_size = 18
+text = "GOAL"
+
+[node name="GoalLabel" type="Label" parent="HUD/Root/TopBar/VBox/GoalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Spread to Brazil"
+text_overrun_behavior = 3
+
+[node name="GoalInfo" type="Label" parent="HUD/Root/TopBar/VBox/GoalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+text = "30d  +20"
+horizontal_alignment = 2
+
+[node name="Toast" type="PanelContainer" parent="HUD/Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 70.0
+offset_top = 400.0
+offset_right = -70.0
+offset_bottom = 460.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="ToastLabel" type="Label" parent="HUD/Root/Toast"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Goal complete"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="SocialBubble" type="PanelContainer" parent="HUD/Root"]
 unique_name_in_owner = true

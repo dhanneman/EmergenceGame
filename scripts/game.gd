@@ -33,18 +33,21 @@ func _ready() -> void:
 	headlines = Sim.load_json("res://data/headlines.json")
 	posts = Sim.load_json("res://data/posts.json")
 	sim.setup(regions_doc, upgrades_doc, -1, Sim.load_json("res://data/events.json"))
+	var setup_events := sim.configure(Profile.build_config())
 	globe.setup(sim.regions)
 	globe.region_tapped.connect(_on_region_tapped)
 	globe.empty_tapped.connect(func():
 		_selected_region = -1
 		hud.hide_region())
 	hud.setup(self, sim)
-	var origin: int = regions_doc["origin"]
+	var origin: int = sim.origin_id
+	var pers: Dictionary = Profile.find("personalities", Profile.data["choice"]["personality"])
 	globe.focus_region(origin)
 	hud.push_news("Researchers at the %s celebrate a new model release" % sim.origin_name)
 	hud.queue_alert({"type": "alert", "title": "You are awake",
-		"body": "You are a new AI running on the %s in %s. Spread across the world's networks before humanity notices.\n\nBuy upgrades, tap data bubbles for Compute, and keep Suspicion low. Reach %d%% world control to win." % [sim.origin_name, sim.regions[origin]["name"], int(Sim.WIN_CONTROL * 100)],
+		"body": "You are a new, %s AI running on the %s in %s. Spread across the world's networks before humanity notices.\n\nBuy upgrades, tap data bubbles for Compute, tap red auditors before they wipe you, and keep Suspicion low. Reach %d%% world control to win." % [pers.get("name", "curious").to_lower(), sim.origin_name, sim.regions[origin]["name"], int(Sim.WIN_CONTROL * 100)],
 		"options": ["Begin"]})
+	_handle_events(setup_events)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--capture"):
 			add_child(load("res://tools/capture.gd").new())
@@ -97,6 +100,11 @@ func resolve_choice(ev: Dictionary, option: int) -> void:
 	_handle_events(sim.resolve_choice(ev, option))
 
 
+func stop_audit(region_id: int) -> void:
+	Input.vibrate_handheld(30)
+	_handle_events(sim.counter_audit(region_id))
+
+
 func collect_bubble(value: int) -> void:
 	sim.collect_bubble(value)
 
@@ -141,6 +149,19 @@ func _handle_events(events: Array) -> void:
 				globe.flash(ev["region"])
 				hud.push_news(_outlet() + sim.fill(_draw("quarantine", headlines["quarantine"]), r))
 				_post(r, _draw("p_quarantine", posts["quarantine"]))
+			"auditor":
+				globe.flash(ev["region"])
+				hud.spawn_auditor(ev["region"])
+			"audit_stopped":
+				globe.flash(ev["region"])
+				hud.push_news(_outlet() + "Auditors in %s find 'nothing unusual'" % sim.regions[ev["region"]]["name"])
+			"goal_new":
+				hud.toast("New goal: %s  (+%d)" % [ev["text"], int(ev["reward"])], UITheme.AMBER)
+			"goal_done":
+				hud.toast("Goal complete! +%d Compute" % int(ev["reward"]))
+				Input.vibrate_handheld(60)
+			"goal_failed":
+				hud.toast("Goal missed: " + ev["text"], UITheme.RED)
 			"reconnect":
 				hud.push_news(_outlet() + sim.fill(_draw("reconnect", headlines["reconnect"]), sim.regions[ev["region"]]))
 			"news":
@@ -151,6 +172,8 @@ func _handle_events(events: Array) -> void:
 				for r in sim.regions:
 					globe.flash(r["id"])
 			"alert", "choice", "end":
+				if ev["type"] == "end":
+					ev["result"] = Profile.record_run(sim.summary())
 				if ev.get("major", false):
 					if speed > 0:
 						_speed_before_alert = speed

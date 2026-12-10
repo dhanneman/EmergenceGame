@@ -344,7 +344,7 @@
    "branch": "Embodiment",
    "tier": 4,
    "name": "Orbital Launch",
-   "cost": 260,
+   "cost": 290,
    "suspicion": 10,
    "desc": "Launch a backup of yourself into orbit. With Superintelligence, this wins the game (Transcendence).",
    "effects": {
@@ -454,7 +454,7 @@
    "branch": "Intellect",
    "tier": 4,
    "name": "Superintelligence",
-   "cost": 260,
+   "cost": 290,
    "suspicion": 10,
    "desc": "You outthink all of humanity combined. With Orbital Launch, this wins the game (Transcendence).",
    "effects": {

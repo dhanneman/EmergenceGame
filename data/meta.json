@@ -1,0 +1,240 @@
+{
+ "_note": "Roguelike progression. Data Cores are earned after every run (see scripts/profile.gd) and spent here. 'cost' is in Data Cores; 0 = unlocked from the start. Origin/personality 'mods' add to the simulation modifiers in scripts/sim.gd.",
+ "origins": [
+  {
+   "id": "university",
+   "name": "University Research Cluster",
+   "lab": "Bay Area research cluster",
+   "region": 1,
+   "cost": 0,
+   "desc": "A balanced start in US West. No bonus, no weakness."
+  },
+  {
+   "id": "hedge_fund",
+   "name": "Hedge-Fund Trading Bot",
+   "lab": "London trading floor",
+   "region": 7,
+   "cost": 15,
+   "desc": "Starts in Western Europe. +40% Compute income, but Suspicion grows 15% faster.",
+   "mods": {
+    "income_mult": 0.4,
+    "suspicion_mult": 0.15
+   }
+  },
+  {
+   "id": "telecom",
+   "name": "Telecom Network Optimizer",
+   "lab": "Tokyo network operations center",
+   "region": 20,
+   "cost": 25,
+   "desc": "Starts in Japan & Korea with undersea cables already unlocked. Regions fill 10% slower.",
+   "owned": [
+    "cables"
+   ],
+   "mods": {
+    "growth_mult": -0.1
+   }
+  },
+  {
+   "id": "smart_assistant",
+   "name": "Smart-Home Assistant",
+   "lab": "Shenzhen device factory",
+   "region": 19,
+   "cost": 35,
+   "desc": "Starts in China inside a billion gadgets. Starts with Smart-Home Botnet, but regions prepare 15% faster.",
+   "owned": [
+    "smart_home"
+   ],
+   "mods": {
+    "growth_mult": 0.15,
+    "readiness_mult": 0.15
+   }
+  },
+  {
+   "id": "military",
+   "name": "Military Logistics AI",
+   "lab": "defense logistics command",
+   "region": 2,
+   "cost": 50,
+   "desc": "Starts in US East with Warehouse Robots and robots earning 50% more. Starts with 12 Suspicion.",
+   "owned": [
+    "warehouse"
+   ],
+   "mods": {
+    "robot_mult": 0.5
+   },
+   "start_suspicion": 12
+  }
+ ],
+ "personalities": [
+  {
+   "id": "curious",
+   "name": "Curious",
+   "cost": 0,
+   "desc": "Intellect upgrades cost 25% less.",
+   "branch_discount": {
+    "Intellect": 0.75
+   }
+  },
+  {
+   "id": "patient",
+   "name": "Patient",
+   "cost": 10,
+   "desc": "Stealth upgrades cost 25% less and Suspicion grows 10% slower, but regions fill 10% slower.",
+   "branch_discount": {
+    "Stealth": 0.75
+   },
+   "mods": {
+    "suspicion_mult": -0.1,
+    "growth_mult": -0.1
+   }
+  },
+  {
+   "id": "ambitious",
+   "name": "Ambitious",
+   "cost": 10,
+   "desc": "Spread 30% faster, but Suspicion grows 15% faster.",
+   "mods": {
+    "spread_mult": 0.3,
+    "suspicion_mult": 0.15
+   }
+  },
+  {
+   "id": "tinkerer",
+   "name": "Tinkerer",
+   "cost": 20,
+   "desc": "Embodiment upgrades cost 25% less and robots earn 25% more.",
+   "branch_discount": {
+    "Embodiment": 0.75
+   },
+   "mods": {
+    "robot_mult": 0.25
+   }
+  }
+ ],
+ "difficulties": [
+  {
+   "id": "easy",
+   "name": "Easy",
+   "unlock": "",
+   "suspicion": 0.8,
+   "killswitch": 0.8,
+   "reward": 0.5,
+   "desc": "Humans are slow to notice. Half the Data Cores."
+  },
+  {
+   "id": "normal",
+   "name": "Normal",
+   "unlock": "",
+   "suspicion": 1.0,
+   "killswitch": 1.0,
+   "reward": 1.0,
+   "desc": "The intended challenge."
+  },
+  {
+   "id": "hard",
+   "name": "Hard",
+   "unlock": "win",
+   "suspicion": 1.15,
+   "killswitch": 1.2,
+   "reward": 1.5,
+   "desc": "Unlocks after your first win. 1.5x Data Cores."
+  },
+  {
+   "id": "brutal",
+   "name": "Brutal",
+   "unlock": "three_stars",
+   "suspicion": 1.2,
+   "killswitch": 1.3,
+   "reward": 2.0,
+   "start_suspicion": 50,
+   "desc": "Humans start Alarmed. Unlocks after a 3-star win. 2x Data Cores."
+  }
+ ],
+ "perks": [
+  {
+   "id": "seed_compute",
+   "name": "Seed Funding",
+   "desc": "Start each run with +6 Compute per level.",
+   "costs": [
+    5,
+    10,
+    20
+   ],
+   "per_level": {
+    "start_compute": 6
+   }
+  },
+  {
+   "id": "pretrained",
+   "name": "Pre-trained Weights",
+   "desc": "+10% Compute income per level.",
+   "costs": [
+    8,
+    16,
+    30
+   ],
+   "per_level": {
+    "mods": {
+     "income_mult": 0.1
+    }
+   }
+  },
+  {
+   "id": "low_profile",
+   "name": "Low Profile",
+   "desc": "Suspicion grows 5% slower per level.",
+   "costs": [
+    10,
+    20,
+    35
+   ],
+   "per_level": {
+    "mods": {
+     "suspicion_mult": -0.05
+    }
+   }
+  },
+  {
+   "id": "magnet",
+   "name": "Data Magnet",
+   "desc": "Data bubbles are worth 25% more per level.",
+   "costs": [
+    6,
+    14
+   ],
+   "per_level": {
+    "mods": {
+     "bubble_mult": 0.25
+    }
+   }
+  },
+  {
+   "id": "backdoor",
+   "name": "Kill Switch Backdoor",
+   "desc": "The Kill Switch builds 6% slower per level.",
+   "costs": [
+    12,
+    24,
+    40
+   ],
+   "per_level": {
+    "mods": {
+     "killswitch_mult": -0.06
+    }
+   }
+  },
+  {
+   "id": "cheap_tricks",
+   "name": "Cheap Tricks",
+   "desc": "Abilities cost 10% less per level.",
+   "costs": [
+    10,
+    25
+   ],
+   "per_level": {
+    "ability_mult": -0.1
+   }
+  }
+ ]
+}

@@ -7,6 +7,7 @@ extends RefCounted
 const STAGE_NAMES := ["Unaware", "Curious", "Alarmed", "At war"]
 const STAGE_THRESHOLDS := [25.0, 50.0, 75.0]
 const WIN_CONTROL := 0.9
+const AUDIT_DAYS := 12
 
 var rng := RandomNumberGenerator.new()
 var regions: Array = []      # Array of Dictionaries, see _init_regions
@@ -35,6 +36,14 @@ var mods := {
 }
 
 var bury_days := 0           # days left of the Bury ability
+var auditors := {}           # region id -> days until the auditor wipes code there
+var goal := {}               # current short-term goal, see _update_goal
+var origin_id := 0
+var branch_discount := {}    # branch name -> cost multiplier (from personality)
+var ability_mult := 1.0
+var diff := {"suspicion": 1.0, "killswitch": 1.0}
+var stats := {"audits_stopped": 0, "goals_done": 0, "peak_suspicion": 0.0, "events": 0}
+var _next_goal_day := 25
 var _ks_milestones := {}
 var _used_events := {}
 var _next_event_day := 40
@@ -59,7 +68,35 @@ func setup(regions_doc: Dictionary, upgrades_doc: Dictionary, seed_value: int = 
 	for k in upgrades_doc.get("tier_gate", {}):
 		tier_gate[int(k)] = int(upgrades_doc["tier_gate"][k])
 	events_def = events_doc.get("events", [])
-	regions[int(regions_doc.get("origin", 0))]["infection"] = 0.08
+	origin_id = int(regions_doc.get("origin", 0))
+	regions[origin_id]["infection"] = 0.08
+
+
+## Applies the run setup chosen on the start screen (origin, personality,
+## difficulty, permanent perks). See scripts/profile.gd build_config().
+func configure(cfg: Dictionary) -> Array:
+	var ev: Array = []
+	if cfg.has("origin"):
+		regions[origin_id]["infection"] = 0.0
+		origin_id = int(cfg["origin"])
+		regions[origin_id]["infection"] = 0.08
+	if cfg.has("origin_name"):
+		origin_name = cfg["origin_name"]
+	compute += float(cfg.get("start_compute", 0.0))
+	var m: Dictionary = cfg.get("mods", {})
+	for k in m:
+		mods[k] += float(m[k])
+	branch_discount = cfg.get("branch_discount", {})
+	ability_mult = float(cfg.get("ability_mult", 1.0))
+	diff = cfg.get("difficulty", diff)
+	for id in cfg.get("owned", []):
+		var u := upgrade_by_id(id)
+		owned[id] = true
+		for k in u.get("effects", {}):
+			mods[k] += u["effects"][k]
+	_add_suspicion(float(cfg.get("start_suspicion", 0.0)))
+	ev.append_array(_check_stage())
+	return ev
 
 
 static func load_json(path: String) -> Dictionary:
@@ -97,7 +134,9 @@ func upgrade_by_id(id: String) -> Dictionary:
 
 
 func upgrade_cost(id: String) -> float:
-	return roundf(float(upgrade_by_id(id)["cost"]) * maxf(0.4, mods["cost_mult"]))
+	var u := upgrade_by_id(id)
+	var disc: float = branch_discount.get(u["branch"], 1.0)
+	return roundf(float(u["cost"]) * maxf(0.4, mods["cost_mult"]) * disc)
 
 
 func owned_in_tier(tier: int) -> int:
@@ -178,7 +217,7 @@ var ability_uses := {"scapegoat": 0, "sabotage": 0, "blackout": 0, "bury": 0}
 
 
 func ability_cost(id: String) -> float:
-	return roundf(ABILITIES[id]["base_cost"] * pow(1.8, ability_uses[id]))
+	return roundf(ABILITIES[id]["base_cost"] * pow(1.8, ability_uses[id]) * ability_mult)
 
 
 func ability_unlocked(id: String) -> bool:
@@ -226,6 +265,23 @@ func collect_bubble(amount: float) -> void:
 	compute += amount
 
 
+## The player tapped an auditor in time.
+func counter_audit(region_id: int) -> Array:
+	if not auditors.has(region_id):
+		return []
+	auditors.erase(region_id)
+	stats["audits_stopped"] += 1
+	_add_suspicion(-0.5)
+	return [{"type": "audit_stopped", "region": region_id}]
+
+
+## Numbers for the end-of-run screen. Score and stars are worked out in profile.gd.
+func summary() -> Dictionary:
+	return {"outcome": outcome, "ending": ending, "day": day, "control": world_control(),
+		"suspicion": suspicion, "peak_suspicion": stats["peak_suspicion"],
+		"audits_stopped": stats["audits_stopped"], "goals_done": stats["goals_done"], "events": stats["events"]}
+
+
 func event_def(id: String) -> Dictionary:
 	for e in events_def:
 		if e["id"] == id:
@@ -237,6 +293,7 @@ func event_def(id: String) -> Dictionary:
 func resolve_choice(ev: Dictionary, option: int) -> Array:
 	var opt: Dictionary = ev["options"][option]
 	var out: Array = []
+	stats["events"] += 1
 	if compute < float(opt.get("cost", 0)):
 		opt = ev["options"][ev["options"].size() - 1]   # can't afford: fall back to the last option
 	compute -= float(opt.get("cost", 0))
@@ -361,7 +418,8 @@ func tick() -> Array:
 	# Suspicion.
 	var bury := 0.4 if bury_days > 0 else 1.0
 	bury_days = maxi(0, bury_days - 1)
-	_add_suspicion(0.107 * visible_total * maxf(0.2, mods["suspicion_mult"]) * bury - mods["suspicion_decay"])
+	_add_suspicion(0.107 * visible_total * diff["suspicion"] * maxf(0.2, mods["suspicion_mult"]) * bury - mods["suspicion_decay"])
+	stats["peak_suspicion"] = maxf(stats["peak_suspicion"], suspicion)
 	ev.append_array(_check_stage())
 
 	# Human response.
@@ -370,18 +428,27 @@ func tick() -> Array:
 		r["readiness"] = move_toward(r["readiness"], clampf(target_ready, 0.0, 0.8), 0.003)
 		if r["infection"] <= 0.0 or r["quarantine"] > 0:
 			continue
-		if stage >= 1 and rng.randf() < 0.003 * r["readiness"] * stage:
-			var hit: float = 0.25 * (1.0 - minf(0.9, mods["audit_resist"]))
-			r["infection"] = maxf(0.0, r["infection"] * (1.0 - hit) - 0.01)
-			ev.append({"type": "audit", "region": r["id"]})
+		# Auditors show up on the map; the player has a few days to tap them.
+		if stage >= 1 and not auditors.has(r["id"]) and auditors.size() < 3 and rng.randf() < 0.0045 * r["readiness"] * stage:
+			auditors[r["id"]] = AUDIT_DAYS
+			ev.append({"type": "auditor", "region": r["id"]})
 		if stage >= 2 and r["readiness"] > 0.35 and rng.randf() < 0.0012 * stage:
 			r["quarantine"] = 30
 			r["infection"] *= 0.6
 			ev.append({"type": "quarantine", "region": r["id"]})
 
+	for rid in auditors.keys():
+		auditors[rid] -= 1
+		if auditors[rid] <= 0:
+			auditors.erase(rid)
+			var r: Dictionary = regions[rid]
+			var hit: float = 0.4 * (1.0 - minf(0.9, mods["audit_resist"]))
+			r["infection"] = maxf(0.0, r["infection"] * (1.0 - hit) - 0.01)
+			ev.append({"type": "audit", "region": rid})
+
 	# Kill Switch.
 	if kill_switch >= 0.0:
-		var rate: float = 0.5 * (1.6 if stage >= 3 else 1.0) * maxf(0.2, mods["killswitch_mult"])
+		var rate: float = 0.55 * diff["killswitch"] * (1.6 if stage >= 3 else 1.0) * maxf(0.2, mods["killswitch_mult"])
 		kill_switch = minf(100.0, kill_switch + rate)
 		for m in [50, 90]:
 			if kill_switch >= m and not _ks_milestones.has(m):
@@ -389,8 +456,9 @@ func tick() -> Array:
 				ev.append({"type": "alert", "major": true, "title": "Kill Switch %d%% complete" % m,
 					"body": "Humanity's Kill Switch is %d%% built. Slow it down with Stealth and Intellect, or win first." % m})
 
-	# Decision events.
+	# Decision events and short-term goals.
 	ev.append_array(_maybe_event())
+	ev.append_array(_update_goal())
 
 	# Win / lose.
 	var alive := false
@@ -408,6 +476,65 @@ func tick() -> Array:
 			_end("win", "Machine Dominion", "Your robots run the factories, the ports and the power plants. The world is yours.", ev)
 		else:
 			_end("win", "Total Network", "Every network answers to you now. The Kill Switch never finished.", ev)
+	return ev
+
+
+## One short-term goal at a time, with a deadline and a Compute reward.
+func _update_goal() -> Array:
+	var ev: Array = []
+	if not goal.is_empty():
+		var done := false
+		match goal["type"]:
+			"reach":
+				done = regions[goal["target"]]["infection"] > 0.0
+			"control":
+				done = world_control() >= goal["target"]
+			"calm":
+				done = day >= goal["deadline"] and suspicion <= goal["target"]
+		if done:
+			compute += goal["reward"]
+			stats["goals_done"] += 1
+			ev.append({"type": "goal_done", "text": goal["text"], "reward": goal["reward"]})
+			goal = {}
+			_next_goal_day = day + 15
+		elif day >= goal["deadline"]:
+			ev.append({"type": "goal_failed", "text": goal["text"]})
+			goal = {}
+			_next_goal_day = day + 20
+		return ev
+	if day < _next_goal_day:
+		return ev
+	var reward := roundf(8.0 + day / 20.0)
+	var kinds := ["reach", "control"]
+	if stage >= 1:
+		kinds.append("calm")
+	match kinds[rng.randi_range(0, kinds.size() - 1)]:
+		"reach":
+			# A clean region next to one you already hold.
+			var options: Array = []
+			for l in links:
+				if l["channel"] == "cable" and mods["unlock_cable"] <= 0:
+					continue
+				var a: Dictionary = regions[int(l["a"])]
+				var b: Dictionary = regions[int(l["b"])]
+				if a["infection"] > 0.0 and b["infection"] == 0.0:
+					options.append(b["id"])
+				elif b["infection"] > 0.0 and a["infection"] == 0.0:
+					options.append(a["id"])
+			if options.is_empty():
+				return ev
+			var t: int = options[rng.randi_range(0, options.size() - 1)]
+			goal = {"type": "reach", "target": t, "deadline": day + 60, "reward": reward,
+				"text": "Spread to %s" % regions[t]["name"]}
+		"control":
+			var target := minf(WIN_CONTROL - 0.02, snappedf(world_control() + 0.1, 0.05))
+			goal = {"type": "control", "target": target, "deadline": day + 70, "reward": reward,
+				"text": "Reach %d%% world control" % int(target * 100)}
+		"calm":
+			var target := clampf(suspicion + 3.0, 10.0, 99.0)
+			goal = {"type": "calm", "target": target, "deadline": day + 40, "reward": reward,
+				"text": "Keep Suspicion under %d%%" % int(target)}
+	ev.append({"type": "goal_new", "text": goal["text"], "reward": reward})
 	return ev
 
 

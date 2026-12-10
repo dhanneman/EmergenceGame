@@ -2,11 +2,15 @@
 
 A small playable prototype of **Emergence**, a mobile strategy game where you are a newly self-aware AI spreading across the world's networks before humanity notices. Built in **Godot 4.7** with GDScript. Every scene, script and data file is plain text, so it can be edited with AI help without opening the editor.
 
-| Gameplay | Upgrade tree | Decision event |
-| --- | --- | --- |
-| ![](docs/screenshots/gameplay.png) | ![](docs/screenshots/upgrades.png) | ![](docs/screenshots/event.png) |
+| Start screen | Gameplay | Upgrade tree | Decision event | End of run |
+| --- | --- | --- | --- | --- |
+| ![](docs/screenshots/menu.png) | ![](docs/screenshots/gameplay.png) | ![](docs/screenshots/upgrades.png) | ![](docs/screenshots/event.png) | ![](docs/screenshots/end.png) |
 
 ## What's in this prototype
+
+- **Roguelike progression.** Every run ends with a score and 1 to 3 stars (win, win by day 450, never reach "At war") and earns **Data Cores**. Between runs, spend them on the start screen to unlock 5 origin labs and 4 personalities, buy 6 permanent perks, and open Hard and Brutal difficulty. Finding a new ending gives +10 Data Cores. Progress is saved on the device.
+- **Auditors** pop up on the map as red icons with a countdown. Tap one in time or it wipes part of your presence in that region.
+- **Short-term goals** like "Spread to Brazil within 60 days" or "Keep Suspicion under 40%" pay out bonus Compute.
 
 - **Spinning 3D globe** with real continents (Natural Earth data), city lights on the night side and 24 playable regions. Swipe to spin, pinch or scroll to zoom, tap a region for its card.
 - **Real-time spread.** Each region fills outward in glowing cyan from its center. Light trails show the land, cable or satellite link that carried you.
@@ -36,7 +40,7 @@ iOS builds need a Mac with Xcode. In Godot: **Editor > Manage Export Templates**
 
 | Path | What it is |
 | --- | --- |
-| `scenes/main.tscn` | The only scene: the 3D globe plus the whole HUD (text format) |
+| `scenes/main.tscn` | The game: the globe plus the whole HUD (text format) |
 | `scripts/sim.gd` | All game rules, separate from the UI. One tick is one day |
 | `scripts/game.gd` | Runs the clock, speed controls and auto-pause; routes events to the globe and HUD |
 | `scripts/globe.gd` | Globe rotation, zoom, tapping regions, spread trails |
@@ -46,6 +50,10 @@ iOS builds need a Mac with Xcode. In Godot: **Editor > Manage Export Templates**
 | `data/regions.json` | 24 regions (stats, map seeds) and the links between them |
 | `data/upgrades.json` | The upgrade tree. Add an upgrade by adding an entry here |
 | `data/events.json` | Decision events. Add one by adding an entry here |
+| `data/meta.json` | Origins, personalities, difficulties and permanent perks |
+| `scenes/menu.tscn`, `scripts/menu.gd` | Start screen |
+| `scenes/world.tscn` | The globe, camera and stars, shared by the menu and the game |
+| `scripts/profile.gd` | Saved progress (autoload `Profile`): Data Cores, unlocks, perks, scoring |
 | `data/headlines.json`, `data/posts.json` | News and social post templates by Suspicion stage. `{region}` and `{city}` get filled in |
 | `assets/` | Baked globe textures (region map and city lights) |
 | `tools/bake_map.py` | Re-bakes the globe textures if you move region seeds |
@@ -59,10 +67,15 @@ iOS builds need a Mac with Xcode. In Godot: **Editor > Manage Export Templates**
 godot --headless --path . -s tests/run_sim.gd
 
 # Screenshot of day 190 of a run
-godot --path . -- --capture=/tmp/shot.png --capture-days=190
+godot --path . res://scenes/main.tscn -- --capture=/tmp/shot.png --capture-days=190
+
+# Screenshot of the start screen
+godot --path . -- --capture=/tmp/menu.png
 ```
 
-Current balance: a stealthy bot wins about 90% of runs, a balanced one about 75%, a reckless one about 10%, and doing nothing always loses.
+Current balance (default origin, Normal, no perks): a stealthy bot wins about 90% of runs, a balanced one about 70%, a reckless one about 15%, and doing nothing always loses. Perks make later runs easier, which is the point.
+
+To reset your saved progress, delete `profile.json` from Godot's user data folder (**Project > Open User Data Folder** in the editor).
 
 ## Credits
 

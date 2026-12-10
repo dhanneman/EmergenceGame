@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/globe.gd" id="2_globe"]
+[ext_resource type="Shader" path="res://shaders/globe.gdshader" id="4_globe_shader"]
+[ext_resource type="Shader" path="res://shaders/atmosphere.gdshader" id="5_atmo_shader"]
+[ext_resource type="Shader" path="res://shaders/stars.gdshader" id="6_stars_shader"]
+[ext_resource type="Texture2D" path="res://assets/region_map.png" id="7_region_map"]
+[ext_resource type="Texture2D" path="res://assets/lights.png" id="8_lights"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.01, 0.02, 0.05, 1)
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.0
+glow_hdr_threshold = 0.8
+
+[sub_resource type="SphereMesh" id="EarthMesh"]
+radius = 1.0
+height = 2.0
+radial_segments = 128
+rings = 64
+
+[sub_resource type="ShaderMaterial" id="EarthMat"]
+shader = ExtResource("4_globe_shader")
+shader_parameter/region_map = ExtResource("7_region_map")
+shader_parameter/lights_map = ExtResource("8_lights")
+shader_parameter/sun_dir = Vector3(0.85, 0.35, -0.25)
+shader_parameter/selected_region = -1
+shader_parameter/ai_color = Color(0.1, 0.95, 1, 1)
+shader_parameter/escalation = 0.0
+
+[sub_resource type="SphereMesh" id="AtmoMesh"]
+radius = 1.12
+height = 2.24
+radial_segments = 64
+rings = 32
+
+[sub_resource type="ShaderMaterial" id="AtmoMat"]
+shader = ExtResource("5_atmo_shader")
+
+[sub_resource type="SphereMesh" id="StarMesh"]
+radius = 60.0
+height = 120.0
+radial_segments = 32
+rings = 16
+
+[sub_resource type="ShaderMaterial" id="StarMat"]
+shader = ExtResource("6_stars_shader")
+
+[sub_resource type="StandardMaterial3D" id="ArcMat"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+no_depth_test = false
+
+[node name="World" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 3.4)
+keep_aspect = 0
+fov = 42.0
+near = 0.1
+far = 200.0
+
+[node name="Stars" type="MeshInstance3D" parent="."]
+mesh = SubResource("StarMesh")
+surface_material_override/0 = SubResource("StarMat")
+
+[node name="Globe" type="Node3D" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("2_globe")
+camera = NodePath("../Camera3D")
+
+[node name="Earth" type="MeshInstance3D" parent="Globe"]
+mesh = SubResource("EarthMesh")
+surface_material_override/0 = SubResource("EarthMat")
+
+[node name="Atmosphere" type="MeshInstance3D" parent="Globe"]
+mesh = SubResource("AtmoMesh")
+surface_material_override/0 = SubResource("AtmoMat")
+
+[node name="Arcs" type="MeshInstance3D" parent="Globe"]
+material_override = SubResource("ArcMat")

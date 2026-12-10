@@ -2,7 +2,9 @@ extends SceneTree
 ## Headless balance check. Plays many runs with simple bots and prints results.
 ## Run:  godot --headless --path . -s tests/run_sim.gd
 ## Each bot buys upgrades in a fixed order whenever it can afford them and uses
-## abilities when Suspicion or the Kill Switch get high. Exit code 0 = OK.
+## abilities when Suspicion or the Kill Switch get high, and taps most auditors.
+## Runs use the default origin, personality and Normal difficulty, no perks.
+## Exit code 0 = OK.
 
 const SimScript := preload("res://scripts/sim.gd")
 const RUNS := 40
@@ -50,6 +52,9 @@ func play(policy: String, seed_value: int):
 		for ev in sim.tick():
 			if ev["type"] == "choice":
 				sim.resolve_choice(ev, 0 if policy != "idle" else ev["options"].size() - 1)
+			# Players miss some auditors; bots tap about 70% of them in time.
+			if ev["type"] == "auditor" and policy != "idle" and sim.rng.randf() < 0.7:
+				sim.counter_audit(ev["region"])
 		if weights.is_empty():
 			continue
 		if sim.kill_switch > 30.0 and sim.can_use_ability("sabotage"):
